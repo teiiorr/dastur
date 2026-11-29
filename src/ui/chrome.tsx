@@ -31,13 +31,13 @@ type Label = 'tabNow' | 'tabMine' | 'tabMineShort' | 'tabProgram' | 'tabContacts
 /** short — подпись для нижней панели телефона, где каждая вкладка в одну строку. */
 type TabDef = { id: Tab; label: Label; short?: Label };
 
-/** У человека первая вкладка — «Менинг вазифаларим», у админа вместо неё — «Штаб» после «Ҳозир». */
+/** У человека: «Менинг вазифаларим», «Дастур», «Маълумот». У админа: «Дастур», «Штаб», «Маълумот». */
 function useTabs(): TabDef[] {
   const { me, staff } = useApp();
-  const mine: TabDef = { id: 'mine', label: 'tabMine', short: 'tabMineShort' };
-  const rest: TabDef[] = [{ id: 'program', label: 'tabProgram' }, { id: 'info', label: 'tabInfo' }];
-  if (me) return [mine, { id: 'now', label: 'tabNow' }, ...rest];
-  return [{ id: 'now', label: 'tabNow' }, staff ? { id: 'shtab', label: 'tabShtab' } : mine, ...rest];
+  const program: TabDef = { id: 'program', label: 'tabProgram' };
+  const info: TabDef = { id: 'info', label: 'tabInfo' };
+  if (me) return [{ id: 'mine', label: 'tabMine', short: 'tabMineShort' }, program, info];
+  return staff ? [program, { id: 'shtab', label: 'tabShtab' }, info] : [program, info];
 }
 
 function TabLink({ t, short }: { t: TabDef; short?: boolean }) {

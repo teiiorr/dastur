@@ -32,8 +32,8 @@ function routeFromHash(): { tab: Tab; user?: string; secret?: string; auto?: boo
   if (a === 'u' && b) return { tab: 'mine', user: decodeURIComponent(b) };
   if (a === 'shtab' && b) return { tab: 'shtab', secret: decodeURIComponent(b) };
   if (a === 'me') return { tab: 'mine' };
-  if ((TABS as string[]).includes(a)) return { tab: a as Tab };
-  return { tab: loadSessionSync()?.me ? 'mine' : 'now', auto: true };
+  if (a !== 'now' && (TABS as string[]).includes(a)) return { tab: a as Tab };
+  return { tab: loadSessionSync()?.me ? 'mine' : 'program', auto: true };
 }
 
 const defaultLang = (): Lang => (navigator.language?.toLowerCase().startsWith('ru') ? 'ru' : 'uz');
@@ -297,8 +297,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveSession(s);
       setSession(s);
       setPreselect(null);
-      // После входа человек сразу видит свои задачи, админ — «Ҳозир».
-      const first: Tab = isAdmin ? 'now' : 'mine';
+      // После входа человек сразу видит свои задачи, админ — программу.
+      const first: Tab = isAdmin ? 'program' : 'mine';
       history.replaceState(null, '', `${location.pathname}${location.search}#/${first}`);
       setTab(first);
       return openWithKey(vault, raw);
@@ -314,8 +314,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setOv(null);
     setSheet(null);
     setStatus('locked');
-    history.replaceState(null, '', `${location.pathname}${location.search}#/now`);
-    setTab('now');
+    history.replaceState(null, '', `${location.pathname}${location.search}#/mine`);
+    setTab('mine');
   }, []);
 
   const go = useCallback((t: Tab) => {

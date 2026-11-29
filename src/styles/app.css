@@ -209,39 +209,6 @@ p {
   flex: 0 0 auto;
 }
 
-/* ---------- Главная: часы ---------- */
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.hero-clock {
-  font: 800 76px/1 var(--font-ui);
-  letter-spacing: -0.02em;
-}
-
-.hero-clock .roll-sep {
-  animation: blink 2s ease-in-out infinite;
-}
-
-.hero-date {
-  font: 800 20px/1.3 var(--font-ui);
-  color: var(--ink-2);
-}
-
-.hero-prog {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.hero-count {
-  font: 800 18px/1.2 var(--font-ui);
-  color: var(--ink-2);
-}
-
 .notice {
   padding: 16px 20px;
   border-radius: var(--radius-card);
@@ -309,66 +276,6 @@ p {
 .mytask-done {
   font: 800 20px/1.35 var(--font-ui);
   color: var(--success);
-}
-
-/* ---------- Гости ---------- */
-.guests {
-  display: grid;
-  gap: 14px;
-}
-
-@media (min-width: 900px) {
-  .guests {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.guest {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.guest-title {
-  margin: 0 0 6px;
-  font: 800 21px/1.25 var(--font-ui);
-  letter-spacing: 0.02em;
-}
-
-.g-now,
-.g-next {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 0;
-  transition: transform 180ms var(--ease-ui);
-}
-
-.g-next {
-  border-top: 1px solid var(--line);
-}
-
-.g-label {
-  display: inline-flex;
-  align-items: center;
-  font: 800 15px/1.2 var(--font-ui);
-  letter-spacing: 0.05em;
-  color: var(--ink-3);
-}
-
-.g-title {
-  font: 800 20px/1.3 var(--font-ui);
-}
-
-.g-next-title {
-  font: 800 18px/1.3 var(--font-ui);
-  color: var(--ink-2);
-}
-
-.g-free {
-  font: 800 19px/1.3 var(--font-ui);
-  color: var(--ink-2);
-  padding: 8px 0;
 }
 
 /* ---------- Списки ---------- */
@@ -884,11 +791,11 @@ details.more[open] > .kv {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 52px;
-  padding-inline: 9px;
+  height: 54px;
+  padding-inline: 12px;
   border-radius: 22px;
   color: var(--ink-2);
-  font: 800 12.5px/1 var(--font-ui);
+  font: 800 15px/1 var(--font-ui);
   letter-spacing: 0.03em;
   white-space: nowrap;
   transition: color 360ms var(--ease-pro), transform 180ms var(--ease-ui);
@@ -898,27 +805,20 @@ details.more[open] > .kv {
   color: #fff;
 }
 
+/* Три вкладки: на узком экране шрифт чуть меньше, но всё в одну строку. */
 @media (max-width: 400px) {
   .ig-tabbar .tabbar-nav > a {
-    padding-inline: 7px;
-    font-size: 12px;
+    padding-inline: 9px;
+    font-size: 14px;
     letter-spacing: 0.02em;
   }
 }
 
-@media (max-width: 370px) {
+@media (max-width: 350px) {
   .ig-tabbar .tabbar-nav > a {
-    padding-inline: 5px;
-    font-size: 11.5px;
+    padding-inline: 6px;
+    font-size: 12.5px;
     letter-spacing: 0.01em;
-  }
-}
-
-@media (max-width: 340px) {
-  .ig-tabbar .tabbar-nav > a {
-    padding-inline: 4px;
-    font-size: 10.5px;
-    letter-spacing: 0;
   }
 }
 
@@ -1109,18 +1009,6 @@ details.more[open] > .kv {
   80%,
   100% {
     box-shadow: 0 0 0 12px rgb(37 99 235 / 0);
-  }
-}
-
-@keyframes blink {
-  0%,
-  45%,
-  100% {
-    opacity: 1;
-  }
-  55%,
-  90% {
-    opacity: 0.25;
   }
 }
 
@@ -1422,100 +1310,6 @@ details.more[open] > .kv {
 
 .mytask[data-state='live'] .bar > i {
   background: var(--now-bar);
-}
-
-/* Гость: «сейчас» — зелёная строка. */
-.g-now {
-  --pulse: var(--now-bar);
-  margin-inline: -6px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--now-bg);
-}
-
-.g-now .g-label,
-.g-now .g-until {
-  color: var(--now-ink);
-}
-
-.g-now .bar > i {
-  background: var(--now-bar);
-}
-
-/* Прогресс дня — зелёным. */
-.hero .bar > i {
-  background: var(--done-bar);
-}
-
-.hero-count {
-  color: var(--done-ink);
-}
-
-/* =====================================================================
-   Верх главной: следующее задание. Фото ответственных — как сторис.
-   ===================================================================== */
-.hero {
-  cursor: pointer;
-  transition: transform 180ms var(--ease-ui);
-}
-
-.hero:active {
-  transform: scale(0.985);
-}
-
-.hero-next {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 12px;
-  padding: 16px;
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--shadow-raised);
-}
-
-.hero.is-live .hero-next {
-  --pulse: var(--now-bar);
-  background: var(--now-bg);
-}
-
-.hero.is-live .hero-next-label,
-.hero.is-live .hero-next-when {
-  color: var(--now-ink);
-}
-
-.hero.is-live .bar > i {
-  background: var(--now-bar);
-}
-
-.hero-next-label {
-  display: inline-flex;
-  align-items: center;
-  font: 800 15px/1.2 var(--font-ui);
-  letter-spacing: 0.05em;
-  color: var(--ink-3);
-}
-
-.hero-next-day {
-  font: 800 16px/1.2 var(--font-ui);
-  color: var(--ink-2);
-}
-
-.hero-next-title {
-  font: 800 21px/1.3 var(--font-ui);
-}
-
-.hero-next-when {
-  font: 800 17px/1.2 var(--font-ui);
-  color: var(--tint);
-}
-
-.hero-go {
-  align-self: flex-end;
-  margin-top: 12px;
-  font: 800 15px/1 var(--font-ui);
-  letter-spacing: 0.04em;
-  color: var(--tint);
 }
 
 /* Сторис: большие круглые фото с кольцом и именем. */
@@ -1861,8 +1655,6 @@ details.more > summary,
 .big-text,
 .notice,
 .mytask-done,
-.g-free,
-.guest-title,
 .name-row,
 .kv,
 .ev-list > li.ev {
@@ -1887,32 +1679,19 @@ details.more > summary,
   align-self: center;
 }
 
-/* Главная: часы, дата и следующее задание. */
-.hero,
-.hero-next,
+/* «Ваша задача» и карточка пункта: отсчёт, время и название по центру. */
 .mytask,
 .mytask-ev,
-.g-now,
-.g-next,
 .sheet-time {
   align-items: center;
   text-align: center;
 }
 
-.hero-next,
-.hero-go,
 .mytask > .mytask-ev,
 .mytask > .ig-button.wide,
-.hero-next > .tspan,
 .mytask-ev > .tspan,
-.g-now > .tspan,
-.g-next > .tspan,
 .sheet-time > .tspan {
   align-self: stretch;
-}
-
-.hero-go {
-  text-align: center;
 }
 
 .venue-line {

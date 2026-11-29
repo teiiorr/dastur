@@ -4,7 +4,7 @@ import type { Ev } from '../lib/types.ts';
 import { abs, dayKey, hm } from '../lib/time.ts';
 import { fmtDay, wdShort } from '../lib/i18n.ts';
 import { dayEvents, isDone, isMine } from '../lib/engine.ts';
-import { EventRow } from '../ui/blocks.tsx';
+import { EventRow, Notices } from '../ui/blocks.tsx';
 
 type Filter = 'all' | 'mine' | 'rob' | 'walter';
 
@@ -40,6 +40,7 @@ export function Program() {
 
   return (
     <div className="content screen">
+      <Notices />
       <div className="tools appear">
         <nav className="ig-segmented filters" aria-label={T.all}>
           {filters.map(([f, label]) => (

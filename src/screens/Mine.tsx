@@ -5,7 +5,7 @@ import { DAY, dayKey } from '../lib/time.ts';
 import { fmtDay } from '../lib/i18n.ts';
 import { isDone, mine } from '../lib/engine.ts';
 import { Avatar, clickable } from '../ui/bits.tsx';
-import { EventRow, MyTask } from '../ui/blocks.tsx';
+import { EventRow, MyTask, Notices } from '../ui/blocks.tsx';
 import { useIcs } from '../ui/sheets.tsx';
 
 /** Менинг вазифаларим: ближайшая задача, все задачи по дням, календарь с напоминаниями. */
@@ -33,6 +33,7 @@ export function Mine() {
 
   return (
     <div className="content screen">
+      <Notices />
       <div className="me-head appear">
         <Avatar id={p.id} size={72} />
         <span>

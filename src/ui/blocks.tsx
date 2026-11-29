@@ -44,6 +44,17 @@ export function EventRow({ e, i = 0, showMine = true, showDate = false, exclude 
   );
 }
 
+/** Сверху экрана: нет сети / программа обновилась (нажатие — список изменений). */
+export function Notices() {
+  const { T, offline, unseen, open } = useApp();
+  return (
+    <>
+      {offline && <p className="notice appear">{T.offline}</p>}
+      {unseen > 0 && <p className="notice warning appear" {...clickable(() => open({ type: 'changes' }))}>{T.programUpdated}</p>}
+    </>
+  );
+}
+
 /** Число, которое плавно «досчитывает» до нужного значения. */
 export function CountUp({ value }: { value: number }) {
   const [shown, setShown] = useState(0);
