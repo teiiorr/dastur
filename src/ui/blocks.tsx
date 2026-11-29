@@ -5,7 +5,7 @@ import { dayKey, hm, MIN } from '../lib/time.ts';
 import { fmtDate, relLeft } from '../lib/i18n.ts';
 import { isDone, isLive, isMine, myTask, progressOf } from '../lib/engine.ts';
 import { yandexHref } from '../lib/links.ts';
-import { Bar, clickable, Countdown, Faces, VenueLine } from './bits.tsx';
+import { Bar, clickable, Countdown, Stories, VenueLine } from './bits.tsx';
 
 /**
  * Строка программы. Время крупно, под названием — фото ответственных.
@@ -22,18 +22,18 @@ export function EventRow({ e, i = 0, showMine = true }: { e: Ev; i?: number; sho
     <li className={cls} style={{ '--i': Math.min(i, 14) } as CSSProperties} {...clickable(() => open({ type: 'event', id: e.id }))}>
       <span className="ev-time num">
         <span className="ev-start">{e.start}</span>
-        <span className="ev-end">{e.estEnd ? '~' : ''}{hm(e.e)}</span>
+        <span className="ev-end">{hm(e.e)}</span>
       </span>
       <span className="ev-body">
         {live && (
           <span className="ev-state">
             <span className="pulse" aria-hidden />
-            {T.nowLive}, {T.untilT(`${e.estEnd ? '~' : ''}${hm(e.e)}`)}
+            {T.nowLive}, {T.untilT(`${hm(e.e)}`)}
           </span>
         )}
         <span className="ev-title">{e.title}</span>
         {live && <Bar value={progressOf(e, now)} live />}
-        <Faces ids={e.duties.map((d) => d.personId)} />
+        <Stories ids={e.duties.map((d) => d.personId)} size={58} state={live ? 'now' : done ? 'done' : 'next'} />
         {ch && !e.cancelled && <span className="ev-note warning">{T.changed}</span>}
         {e.cancelled && <span className="ev-note danger">{T.cancelled}</span>}
       </span>
@@ -105,12 +105,12 @@ export function MyTask() {
       <div className="mytask-ev" {...clickable(() => open({ type: 'event', id: ev.id }))}>
         <span className="mytask-time num">
           {ev.start}
-          <span className="mytask-time-end">–{ev.estEnd ? '~' : ''}{hm(ev.e)}</span>
+          <span className="mytask-time-end">–{hm(ev.e)}</span>
         </span>
         {!today && <span className="mytask-day">{fmtDate(ev.s, lang)}</span>}
         <span className="mytask-title">{ev.title}</span>
         <VenueLine e={ev} />
-        <Faces ids={team} size={48} />
+        <Stories ids={team} size={72} state={live ? 'now' : 'next'} />
       </div>
       {v && !v.noMap && (
         <a className="ig-button wide" data-variant="primary" data-size="l" href={yandexHref(v)} target="_blank" rel="noreferrer">

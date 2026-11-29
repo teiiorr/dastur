@@ -51,7 +51,7 @@ export function Kv({ k, children }: { k: ReactNode; children: ReactNode }) {
   );
 }
 
-export const timeRange = (e: Ev) => `${e.start}–${e.estEnd ? '~' : ''}${hm(e.e)}`;
+export const timeRange = (e: Ev) => `${e.start}–${hm(e.e)}`;
 
 /** Место текстом; нажатие открывает карточку места с картой. */
 export function VenueLine({ e }: { e: Ev }) {
@@ -87,6 +87,29 @@ export function Faces({ ids, size = 40 }: { ids: string[]; size?: number }) {
     <span className="faces">
       {shown.map((id) => <Avatar key={id} id={id} size={size} />)}
       {ids.length > shown.length && <span className="faces-more">+{ids.length - shown.length}</span>}
+    </span>
+  );
+}
+
+/**
+ * Фото ответственных «как сторис»: большие круги с кольцом и именем снизу, ряд листается вбок.
+ * Кольцо: впереди — цветное, сейчас — крутится, прошло — зелёное.
+ */
+export function Stories({ ids, size = 64, state = 'next' }: { ids: string[]; size?: number; state?: 'next' | 'now' | 'done' }) {
+  const { person, open } = useApp();
+  if (!ids.length) return null;
+  return (
+    <span className="stories" style={{ '--s': `${size}px` } as CSSProperties}>
+      {ids.map((id) => {
+        const p = person(id);
+        if (!p) return null;
+        return (
+          <button type="button" key={id} className="story" data-state={state} onClick={(ev) => { ev.stopPropagation(); open({ type: 'person', id }); }}>
+            <span className="story-ring"><Avatar id={id} size={size} /></span>
+            <span className="story-name">{p.name}</span>
+          </button>
+        );
+      })}
     </span>
   );
 }

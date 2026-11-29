@@ -3,7 +3,6 @@ import { Entry } from './screens/Entry.tsx';
 import { Now } from './screens/Now.tsx';
 import { Mine } from './screens/Mine.tsx';
 import { Program } from './screens/Program.tsx';
-import { Contacts } from './screens/Contacts.tsx';
 import { Info } from './screens/Info.tsx';
 import { Shtab } from './screens/Shtab.tsx';
 import { Header, Sidebar, TabBar, TestBar } from './ui/chrome.tsx';
@@ -15,7 +14,6 @@ export function App() {
   const screen =
     tab === 'mine' ? <Mine /> :
     tab === 'program' ? <Program /> :
-    tab === 'contacts' ? <Contacts /> :
     tab === 'info' ? <Info /> :
     tab === 'shtab' && staff ? <Shtab /> :
     <Now />;

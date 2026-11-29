@@ -2,25 +2,44 @@ import { useState, type CSSProperties } from 'react';
 import { useApp } from '../state.tsx';
 import type { Ev, Guest } from '../lib/types.ts';
 import { dayKey, hm } from '../lib/time.ts';
-import { BOTH, fmtDate, fmtDay } from '../lib/i18n.ts';
-import { dayEvents, dayStats, departureOf, guestPhase, inLane, isDone, laneNow, progressOf } from '../lib/engine.ts';
+import { BOTH, fmtDate, fmtDay, relIn, relLeft } from '../lib/i18n.ts';
+import { dayEvents, departureOf, guestPhase, inLane, isDone, laneNow, myTask, progressOf } from '../lib/engine.ts';
 import { Bar, clickable, Rolling } from '../ui/bits.tsx';
-import { CountUp, EventRow, MyTask } from '../ui/blocks.tsx';
+import { EventRow } from '../ui/blocks.tsx';
 
-/** Часы, дата и сколько пунктов сегодня уже прошло. */
+/**
+ * Самый верх: часы и СЛЕДУЮЩЕЕ ЗАДАНИЕ человека.
+ * Нажатие на карточку открывает «Менинг вазифаларим» (у админа — всю программу).
+ */
 function Hero() {
-  const { now, lang, evs, T } = useApp();
-  const s = dayStats(evs, now);
+  const { now, lang, evs, T, me, go } = useApp();
+  const task = me ? myTask(evs, me, now) : null;
+  const next = !me ? evs.find((e) => !e.cancelled && e.e > now) ?? null : null;
+  const ev = task?.ev ?? next;
+  const live = task ? task.live : !!next && next.s <= now;
   return (
-    <section className="ig-glass ig-card hero appear">
+    <section className={`ig-glass ig-card hero appear${live ? ' is-live' : ''}`} {...clickable(() => go(me ? 'mine' : 'program'))}>
       <Rolling text={hm(now)} className="hero-clock" />
       <span className="hero-date">{fmtDay(now, lang)}</span>
-      {s && (
-        <span className="hero-prog">
-          <Bar value={s.done / s.total} />
-          <span className="hero-count num"><CountUp value={s.done} /> / {s.total} {T.dayDone}</span>
+      {ev ? (
+        <span className="hero-next">
+          <span className="hero-next-label">
+            {live && <span className="pulse" aria-hidden />}
+            {me ? (live ? T.yourTaskNow : T.yourTask) : T.nextEvent}
+          </span>
+          <span className="hero-next-time num">
+            {ev.start}
+            <span className="hero-next-end">–{hm(ev.e)}</span>
+          </span>
+          {dayKey(ev.s) !== dayKey(now) && <span className="hero-next-day">{fmtDate(ev.s, lang)}</span>}
+          <span className="hero-next-title">{ev.title}</span>
+          {live && <Bar value={progressOf(ev, now)} live />}
+          <span className="hero-next-when">{live ? relLeft(ev.e - now, lang) : relIn(ev.s - now, lang)}</span>
         </span>
+      ) : (
+        me && <span className="hero-next-title success">✓ {T.allDone}</span>
       )}
+      <span className="hero-go">{me ? T.tabMine : T.tabProgram} →</span>
     </section>
   );
 }
@@ -31,7 +50,7 @@ function GuestCard({ g, title, i }: { g: Guest; title?: string; i: number }) {
   const phase = guestPhase(evs, g, now);
   const ln = laneNow(evs, g.id, now);
   const dep = departureOf(evs, g);
-  const go = (e: Ev) => clickable(() => open({ type: 'event', id: e.id }));
+  const goTo = (e: Ev) => clickable(() => open({ type: 'event', id: e.id }));
   return (
     <section className="ig-glass ig-card guest appear" style={{ '--i': i } as CSSProperties}>
       <h3 className="guest-title">{title ?? g.name}</h3>
@@ -42,17 +61,17 @@ function GuestCard({ g, title, i }: { g: Guest; title?: string; i: number }) {
       ) : (
         <>
           {ln.cur ? (
-            <div className="g-now" {...go(ln.cur)}>
-              <span className="g-label tint"><span className="pulse" aria-hidden />{T.nowLive}</span>
+            <div className="g-now" {...goTo(ln.cur)}>
+              <span className="g-label"><span className="pulse" aria-hidden />{T.nowLive}</span>
               <span className="g-title">{ln.cur.title}</span>
               <Bar value={progressOf(ln.cur, now)} live />
-              <span className="g-until tint num">{T.untilT(`${ln.cur.estEnd ? '~' : ''}${hm(ln.cur.e)}`)}</span>
+              <span className="g-until num">{T.untilT(hm(ln.cur.e))}</span>
             </div>
           ) : (
             <p className="g-free">{T.free}</p>
           )}
           {ln.next && (
-            <div className="g-next" {...go(ln.next)}>
+            <div className="g-next" {...goTo(ln.next)}>
               <span className="g-label num">{T.next} {ln.next.start}</span>
               <span className="g-next-title">{ln.next.title}</span>
             </div>
@@ -75,17 +94,17 @@ function Guests() {
   const showPietro = pietro && guestPhase(evs, pietro, now) === 'here' && evs.some((e) => inLane(e, 'pietro') && dayKey(e.s) === dayKey(now));
   return (
     <section className="block-section">
-      <h2 className="section-title appear" style={{ '--i': 2 } as CSSProperties}>{T.guests}</h2>
+      <h2 className="section-title appear" style={{ '--i': 1 } as CSSProperties}>{T.guests}</h2>
       <div className="guests">
         {together ? (
-          <GuestCard g={rob} title={BOTH[lang]} i={3} />
+          <GuestCard g={rob} title={BOTH[lang]} i={2} />
         ) : (
           <>
-            <GuestCard g={rob} i={3} />
-            <GuestCard g={walter} i={4} />
+            <GuestCard g={rob} i={2} />
+            <GuestCard g={walter} i={3} />
           </>
         )}
-        {showPietro && pietro && <GuestCard g={pietro} i={5} />}
+        {showPietro && pietro && <GuestCard g={pietro} i={4} />}
       </div>
     </section>
   );
@@ -100,8 +119,8 @@ function Today() {
   const nextAny = list.length === 0 ? evs.find((e) => e.s > now) : null;
   return (
     <section className="block-section">
-      <h2 className="section-title appear" style={{ '--i': 5 } as CSSProperties}>{T.today}</h2>
-      <div className="ig-card list-card appear" data-variant="solid" style={{ '--i': 6 } as CSSProperties}>
+      <h2 className="section-title appear" style={{ '--i': 4 } as CSSProperties}>{T.today}</h2>
+      <div className="ig-card list-card appear" data-variant="solid" style={{ '--i': 5 } as CSSProperties}>
         <ul className="ig-rows ev-list">
           {past.length > 0 && (
             <li className="past-row" {...clickable(() => setShowPast(!showPast))}>
@@ -132,7 +151,6 @@ export function Now() {
           + {T.addEvent}
         </button>
       )}
-      <MyTask />
       <Guests />
       <Today />
     </div>

@@ -12,12 +12,12 @@ const query = (v: Venue) => v.query ?? `${v.name} Тошкент`;
 
 export function yandexHref(v: Venue): string {
   if (v.lat != null && v.lng != null) return `https://yandex.uz/maps/?pt=${v.lng},${v.lat}&z=17&l=map`;
-  return `https://yandex.uz/maps/?text=${encodeURIComponent(v.address || query(v))}`;
+  return `https://yandex.uz/maps/?text=${encodeURIComponent(query(v))}`;
 }
 
 export function googleHref(v: Venue): string {
   if (v.lat != null && v.lng != null) return `https://www.google.com/maps/search/?api=1&query=${v.lat},${v.lng}`;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address || query(v))}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query(v))}`;
 }
 
 export const tgShareHref = (url: string, text: string) =>

@@ -32,7 +32,6 @@ function useTabs(): TabDef[] {
     { id: 'now', label: 'tabNow' },
     second,
     { id: 'program', label: 'tabProgram' },
-    { id: 'contacts', label: 'tabContacts' },
     { id: 'info', label: 'tabInfo' },
   ];
 }

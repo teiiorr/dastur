@@ -6,7 +6,7 @@ import { isDone, isLive, mine, progressOf } from '../lib/engine.ts';
 import { abs, dayKey, hm } from '../lib/time.ts';
 import { copyText, download, shareText, telHref, tgHref, yandexHref } from '../lib/links.ts';
 import { buildIcs } from '../lib/ics.ts';
-import { Avatar, Bar, Kv, People, rolesOf, timeRange } from './bits.tsx';
+import { Avatar, Bar, Kv, Stories, timeRange } from './bits.tsx';
 import { PhotoUpload } from './PhotoUpload.tsx';
 
 export function Sheet({ children, label }: { children: ReactNode; label: string }) {
@@ -130,7 +130,7 @@ function EventSheet({ id }: { id: string }) {
           {!v.noMap && <a className="ig-button wide" data-variant="primary" data-size="l" href={yandexHref(v)} target="_blank" rel="noreferrer">{T.openMap}</a>}
         </Kv>
       )}
-      {e.duties.length > 0 && <Kv k={T.masul}><People ids={e.duties.map((d) => d.personId)} roles={rolesOf(e)} /></Kv>}
+      {e.duties.length > 0 && <Kv k={T.masul}><Stories ids={e.duties.map((d) => d.personId)} size={80} state={live ? 'now' : done ? 'done' : 'next'} /></Kv>}
       {hasMore && (
         <details className="more">
           <summary>{T.more}</summary>
