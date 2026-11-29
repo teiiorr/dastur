@@ -13,6 +13,8 @@ import './styles.css';
 import { AppProvider } from './state.tsx';
 import { App } from './App.tsx';
 
+history.scrollRestoration = 'manual';
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppProvider>

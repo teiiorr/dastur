@@ -855,7 +855,7 @@ p {
 }
 
 .tbl td {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .tbl th {
@@ -943,15 +943,22 @@ p {
   width: 31%;
 }
 
-.c-part,
-.c-place {
-  display: none;
-}
-
 .c-part-m {
   font-size: 11px;
   line-height: 16px;
   margin-top: 4px;
+}
+
+.tbl-wide .c-part {
+  width: 150px;
+}
+
+.tbl-wide .c-place {
+  width: 210px;
+}
+
+.tbl-wide .c-resp {
+  width: 24%;
 }
 
 @media (min-width: 900px) {
@@ -961,23 +968,6 @@ p {
   .tbl th:first-child,
   .tbl td:first-child {
     padding-left: 8px;
-  }
-  .c-part,
-  .c-place {
-    display: table-cell;
-  }
-  .c-part {
-    width: 150px;
-  }
-  .c-place {
-    width: 200px;
-  }
-  .c-place-m,
-  .c-part-m {
-    display: none !important;
-  }
-  .c-resp {
-    width: 24%;
   }
 }
 

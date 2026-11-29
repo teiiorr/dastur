@@ -25,20 +25,34 @@ function NowLine() {
   );
 }
 
+function useWide(min = 900) {
+  const q = `(min-width: ${min}px)`;
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setWide(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, [q]);
+  return wide;
+}
+
 function TableView({ match }: { match: (e: Ev) => boolean }) {
   const app = useApp();
   const { evs, now, data, T, lang, open, person, changed } = app;
   const days = data!.program.days;
+  const wide = useWide();
+  const cols = wide ? 6 : 4;
   return (
     <div className="tbl-wrap">
-      <table className="tbl">
+      <table className={`tbl${wide ? ' tbl-wide' : ''}`}>
         <thead>
           <tr>
             <th className="c-st"><span className="sr">✓</span></th>
             <th className="c-time caps">{T.time}</th>
-            <th className="c-part caps">{T.participant}</th>
+            {wide && <th className="c-part caps">{T.participant}</th>}
             <th className="c-ev caps">{T.event}</th>
-            <th className="c-place caps">{T.place}</th>
+            {wide && <th className="c-place caps">{T.place}</th>}
             <th className="c-resp caps">{T.masul}</th>
           </tr>
         </thead>
@@ -50,7 +64,7 @@ function TableView({ match }: { match: (e: Ev) => boolean }) {
             return (
               <Fragment key={d.date}>
                 <tr className="tbl-day">
-                  <td colSpan={6}>
+                  <td colSpan={cols}>
                     <span className="tbl-day-in">
                       <span>{T.dayN(d.n)}</span>
                       <span className="muted">{fmtDay(abs(d.date, '12:00'), lang)}</span>
@@ -65,7 +79,6 @@ function TableView({ match }: { match: (e: Ev) => boolean }) {
                   return (
                     <tr
                       key={e.id}
-                      id={live ? 'tbl-live' : undefined}
                       className={['tbl-row', live && 'is-live', done && 'is-done', e.cancelled && 'is-cancelled'].filter(Boolean).join(' ')}
                       {...clickable(() => open({ type: 'event', id: e.id }))}
                     >
@@ -73,9 +86,9 @@ function TableView({ match }: { match: (e: Ev) => boolean }) {
                       <td className="c-time tnum">
                         {e.start}
                         <span className="faint">{e.estEnd ? '~' : ''}{hm(e.e)}</span>
-                        <span className="caps c-part-m">{shortGuest(e.lanes, lang)}</span>
+                        {!wide && <span className="caps c-part-m">{shortGuest(e.lanes, lang)}</span>}
                       </td>
-                      <td className="c-part">{guestLabel(e.lanes, lang, app.guestNames)}</td>
+                      {wide && <td className="c-part">{guestLabel(e.lanes, lang, app.guestNames)}</td>}
                       <td className="c-ev">
                         <span className="row-title">
                           {e.critical && <Star size={14} strokeWidth={1.5} className="gold" aria-hidden />}
@@ -83,9 +96,9 @@ function TableView({ match }: { match: (e: Ev) => boolean }) {
                         </span>
                         {ch && <span className="warn small">{T.changed}{ch.wasStart && ch.wasStart !== e.start ? ` ${ch.wasStart}` : ''}</span>}
                         {live && <Progress value={progressOf(e, now)} />}
-                        <span className="c-place-m"><VenueLine e={e} /></span>
+                        {!wide && <VenueLine e={e} />}
                       </td>
-                      <td className="c-place"><VenueLine e={e} /></td>
+                      {wide && <td className="c-place"><VenueLine e={e} /></td>}
                       <td className="c-resp">{e.duties.map((x) => person(x.personId)?.name).filter(Boolean).join(', ') || <span className="faint">—</span>}</td>
                     </tr>
                   );
@@ -122,8 +135,14 @@ export function Program() {
   const nowIndex = day === today ? rows.findIndex((e) => e.s > now) : -1;
 
   useEffect(() => {
-    const el = document.getElementById(view === 'table' ? 'tbl-live' : 'now-line') ?? document.querySelector('.row.is-live');
-    el?.scrollIntoView({ block: 'center' });
+    const id = window.setTimeout(() => {
+      const el =
+        view === 'table'
+          ? document.querySelector('.tbl-row.is-live') ?? document.querySelector('.tbl-row:not(.is-done)')
+          : document.getElementById('now-line') ?? document.querySelector('.row.is-live');
+      el?.scrollIntoView({ block: 'center' });
+    }, 60);
+    return () => clearTimeout(id);
   }, [view, day, filter]);
 
   const filters: [Filter, string][] = [
