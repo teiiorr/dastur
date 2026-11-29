@@ -850,37 +850,76 @@ details.more[open] > .kv {
   height: auto;
 }
 
-/* ---------- Нижняя панель с переезжающей подсветкой ---------- */
+/* ---------- Нижняя панель: подписи в одну строку, синяя «таблетка» переезжает ---------- */
+.ig-tabbar {
+  padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px));
+}
+
 .ig-tabbar > .tabbar-nav {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 28px;
+  overflow: visible;
 }
 
 .tab-indicator {
   position: absolute;
   top: 6px;
   bottom: 6px;
-  left: 6px;
-  width: calc((100% - 12px) / var(--n));
-  border-radius: 18px;
-  background: color-mix(in oklab, var(--tint) 14%, transparent);
-  transform: translateX(calc(var(--idx) * 100%));
-  transition: transform 520ms var(--ease-pro);
+  left: 0;
   z-index: 0;
+  border-radius: 22px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--tint) 88%, white), var(--tint));
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--tint) 38%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  transition: transform 520ms var(--ease-pro), width 520ms var(--ease-pro), opacity 200ms;
 }
 
-.ig-tabbar a {
+.ig-tabbar .tabbar-nav > a {
   position: relative;
   z-index: 1;
-  height: var(--tabbar-h);
-  font: 800 13px/1.1 var(--font-ui);
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding-inline: 9px;
+  border-radius: 22px;
+  color: var(--ink-2);
+  font: 800 12.5px/1 var(--font-ui);
   letter-spacing: 0.03em;
-  text-align: center;
-  padding-inline: 2px;
-  transition: color 320ms var(--ease-pro), transform 180ms var(--ease-ui);
+  white-space: nowrap;
+  transition: color 360ms var(--ease-pro), transform 180ms var(--ease-ui);
 }
 
-.ig-tabbar a[aria-current='page'] {
-  color: var(--tint);
+.ig-tabbar .tabbar-nav > a[aria-current='page'] {
+  color: #fff;
+}
+
+@media (max-width: 400px) {
+  .ig-tabbar .tabbar-nav > a {
+    padding-inline: 7px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (max-width: 370px) {
+  .ig-tabbar .tabbar-nav > a {
+    padding-inline: 5px;
+    font-size: 11.5px;
+    letter-spacing: 0.01em;
+  }
+}
+
+@media (max-width: 340px) {
+  .ig-tabbar .tabbar-nav > a {
+    padding-inline: 4px;
+    font-size: 10.5px;
+    letter-spacing: 0;
+  }
 }
 
 /* ---------- Прогресс, цифры, точка ---------- */
@@ -1410,13 +1449,6 @@ details.more[open] > .kv {
 
 .hero-count {
   color: var(--done-ink);
-}
-
-/* Вкладки: две строки для длинных подписей. */
-.ig-tabbar a {
-  font-size: 11.5px;
-  line-height: 1.1;
-  white-space: normal;
 }
 
 /* =====================================================================

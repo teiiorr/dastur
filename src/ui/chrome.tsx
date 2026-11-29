@@ -1,4 +1,4 @@
-import type { CSSProperties, MouseEvent, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { useApp, type Tab } from '../state.tsx';
 import { hm, parts, pad2 } from '../lib/time.ts';
 import logo from '../assets/img/tiger.png';
@@ -27,25 +27,28 @@ export function Header({ right }: { right?: ReactNode }) {
   );
 }
 
-type TabDef = { id: Tab; label: 'tabNow' | 'tabMine' | 'tabProgram' | 'tabContacts' | 'tabInfo' | 'tabShtab' };
+type Label = 'tabNow' | 'tabMine' | 'tabMineShort' | 'tabProgram' | 'tabContacts' | 'tabInfo' | 'tabShtab';
+/** short — подпись для нижней панели телефона, где каждая вкладка в одну строку. */
+type TabDef = { id: Tab; label: Label; short?: Label };
 
 /** У человека первая вкладка — «Менинг вазифаларим», у админа вместо неё — «Штаб» после «Ҳозир». */
 function useTabs(): TabDef[] {
   const { me, staff } = useApp();
+  const mine: TabDef = { id: 'mine', label: 'tabMine', short: 'tabMineShort' };
   const rest: TabDef[] = [{ id: 'program', label: 'tabProgram' }, { id: 'info', label: 'tabInfo' }];
-  if (me) return [{ id: 'mine', label: 'tabMine' }, { id: 'now', label: 'tabNow' }, ...rest];
-  return [{ id: 'now', label: 'tabNow' }, staff ? { id: 'shtab', label: 'tabShtab' } : { id: 'mine', label: 'tabMine' }, ...rest];
+  if (me) return [mine, { id: 'now', label: 'tabNow' }, ...rest];
+  return [{ id: 'now', label: 'tabNow' }, staff ? { id: 'shtab', label: 'tabShtab' } : mine, ...rest];
 }
 
-function TabLink({ t }: { t: TabDef }) {
+function TabLink({ t, short }: { t: TabDef; short?: boolean }) {
   const { tab, go, T } = useApp();
   const onClick = (e: MouseEvent) => {
     e.preventDefault();
     go(t.id);
   };
   return (
-    <a href={`#/${t.id}`} aria-current={tab === t.id ? 'page' : undefined} onClick={onClick}>
-      {T[t.label]}
+    <a href={`#/${t.id}`} aria-current={tab === t.id ? 'page' : undefined} aria-label={T[t.label]} onClick={onClick}>
+      {T[(short && t.short) || t.label]}
     </a>
   );
 }
@@ -64,16 +67,39 @@ export function Sidebar() {
   );
 }
 
-/** Нижняя панель вкладок: подсветка плавно переезжает к выбранной. */
+/**
+ * Нижняя панель вкладок: каждая подпись в одну строку, вкладка — по ширине слова.
+ * Под выбранной — синяя «таблетка»; она меряет вкладку и плавно переезжает.
+ */
 export function TabBar() {
-  const { tab } = useApp();
+  const { tab, lang } = useApp();
   const tabs = useTabs();
-  const idx = Math.max(0, tabs.findIndex((t) => t.id === tab));
+  const nav = useRef<HTMLElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const measure = () => {
+      const a = el.querySelector<HTMLElement>('a[aria-current="page"]');
+      setPill(a ? { x: a.offsetLeft, w: a.offsetWidth } : null);
+    };
+    measure();
+    // Меряем заново, если меняется панель или любая вкладка (шрифт, язык, поворот экрана).
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    el.querySelectorAll('a').forEach((a) => ro.observe(a));
+    void document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, [tab, lang, tabs.length]);
   return (
     <div className="ig-tabbar">
-      <nav className="ig-glass tabbar-nav" data-strength="strong" aria-label="Навигация" style={{ '--n': tabs.length, '--idx': idx } as CSSProperties}>
-        <span className="tab-indicator" aria-hidden />
-        {tabs.map((t) => <TabLink key={t.id} t={t} />)}
+      <nav ref={nav} className="ig-glass tabbar-nav" data-strength="strong" aria-label="Навигация">
+        <span
+          className="tab-indicator"
+          aria-hidden
+          style={pill ? ({ width: pill.w, transform: `translateX(${pill.x}px)` } as CSSProperties) : { opacity: 0 }}
+        />
+        {tabs.map((t) => <TabLink key={t.id} t={t} short />)}
       </nav>
     </div>
   );
