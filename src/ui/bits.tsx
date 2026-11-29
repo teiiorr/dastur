@@ -74,7 +74,7 @@ export function Avatar({ id, size = 44 }: { id: string; size?: number }) {
   const name = person(id)?.name ?? '';
   return (
     <span className="av" style={{ '--s': `${size}px` } as CSSProperties} aria-hidden>
-      {url ? <img src={url} alt="" loading="lazy" /> : initials(name)}
+      {url ? <img src={url} alt="" decoding="async" /> : initials(name)}
     </span>
   );
 }
