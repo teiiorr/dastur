@@ -1,15 +1,15 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { ArrowLeft, KeyRound, Search } from 'lucide-react';
+import { IconArrowLeft, IconChevronRight, IconKey, IconSearch } from '@tabler/icons-react';
 import { useApp } from '../state.tsx';
-import { Avatar } from '../ui/bits.tsx';
+import { Avatar, PageHeader } from '../ui/bits.tsx';
+import { Header } from '../ui/chrome.tsx';
 import { Ico } from '../ui/icons.tsx';
 import { normName } from '../lib/engine.ts';
 import { ADMIN_ID } from '../config.ts';
-import logo from '../assets/img/tiger.png';
 
 const surname = (name: string) => normName(name.split(/\s+/).slice(-1)[0] ?? name);
 
-/** Вход: нажать своё имя, ввести код. Без паролей и регистраций. */
+/** Вход: нажать своё имя, ввести код. Без регистрации. */
 export function Entry() {
   const { vault, T, lang, setLang, unlock, preselect, status, reload } = useApp();
   const [q, setQ] = useState('');
@@ -28,55 +28,47 @@ export function Entry() {
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (!sel || !code.trim()) return;
+    if (!sel || !code.trim() || busy) return;
     setBusy(true);
-    const ok = await unlock(sel, code);
-    if (!ok) {
+    if (!(await unlock(sel, code))) {
       setErr(true);
       setBusy(false);
     }
   };
 
-  const head = (
-    <header className="entry-head">
-      <img className="logo" src={logo} alt="Ўзбекфильм" />
-      <span className="entry-brand">Ташриф</span>
-      <span className="seg">
-        <button type="button" className={lang === 'uz' ? 'is-on' : ''} onClick={() => setLang('uz')}>Ўз</button>
-        <button type="button" className={lang === 'ru' ? 'is-on' : ''} onClick={() => setLang('ru')}>Ру</button>
-      </span>
-    </header>
+  const langSwitch = (
+    <span className="ig-segmented lang-switch">
+      <button type="button" aria-pressed={lang === 'uz'} onClick={() => setLang('uz')}>Ўз</button>
+      <button type="button" aria-pressed={lang === 'ru'} onClick={() => setLang('ru')}>Ру</button>
+    </span>
   );
 
-  if (status === 'loading') return <div className="entry">{head}<p className="wrap muted">{T.loading}</p></div>;
-  if (status === 'error' || !vault) {
-    return (
-      <div className="entry">
-        {head}
-        <div className="wrap stack">
-          <p className="err">{T.loadError}</p>
-          <button type="button" className="btn btn-primary" onClick={reload}>{T.retry}</button>
-        </div>
+  let body;
+  if (status === 'loading') {
+    body = <p className="muted">{T.loading}</p>;
+  } else if (status === 'error' || !vault) {
+    body = (
+      <div className="stack">
+        <p className="danger">{T.loadError}</p>
+        <button type="button" className="ig-button" data-variant="primary" onClick={reload}>{T.retry}</button>
       </div>
     );
-  }
-
-  if (sel && (p || isAdmin)) {
-    return (
-      <div className="entry">
-        {head}
-        <section className="wrap entry-code appear">
-          <button type="button" className="btn btn-ghost back" onClick={() => { setSel(null); setErr(false); }}>
-            <Ico as={ArrowLeft} size={20} /> {T.back}
-          </button>
-          {p ? <Avatar id={p.id} name={p.name} size={96} /> : <span className="admin-dot admin-dot-big"><Ico as={KeyRound} size={36} /></span>}
-          <h1 className="entry-name">{p ? p.name : T.admin}</h1>
-          <form onSubmit={submit} className="stack entry-form">
-            <label className="label" htmlFor="code">{isAdmin ? T.password : T.enterCode}</label>
+  } else if (sel && (p || isAdmin)) {
+    body = (
+      <div className="code-wrap appear">
+        <button type="button" className="ig-button" data-variant="ghost" onClick={() => { setSel(null); setErr(false); }}>
+          <Ico as={IconArrowLeft} /> {T.back}
+        </button>
+        <section className="ig-glass ig-card code-card">
+          {p ? <Avatar id={p.id} name={p.name} size={80} me /> : <span className="av" data-me style={{ ['--s' as string]: '80px' }}><Ico as={IconKey} size={34} /></span>}
+          <h1 className="ig-page-title center">{p ? p.name : T.admin}</h1>
+          <form className="ig-field code-form" onSubmit={submit}>
+            <label htmlFor="code">{isAdmin ? T.password : T.enterCode}</label>
             <input
               id="code"
-              className={`input input-code${err ? ' is-err' : ''}`}
+              className="ig-input code-input"
               value={code}
+              aria-invalid={err || undefined}
               onChange={(e) => { setCode(e.target.value); setErr(false); }}
               autoFocus
               autoComplete="off"
@@ -86,41 +78,52 @@ export function Entry() {
               maxLength={12}
               enterKeyHint="go"
             />
-            {err && <div className="err big" role="alert">{T.wrongCode}</div>}
-            <button type="submit" className="btn btn-primary btn-big" disabled={!code.trim() || busy}>
+            {err ? <span className="ig-field-error" role="alert">{T.wrongCode}</span> : !isAdmin && <span className="ig-field-hint">{T.codeHint}</span>}
+            <button type="submit" className="ig-button wide" data-variant="primary" data-size="l" aria-disabled={!code.trim() || busy || undefined}>
               {busy ? T.checking : T.enter}
             </button>
-            {!isAdmin && <p className="muted center">{T.codeHint}</p>}
           </form>
         </section>
       </div>
     );
+  } else {
+    body = (
+      <>
+        <PageHeader title={T.whoAreYou}>
+          <p className="muted lead">{T.tapYourName}</p>
+        </PageHeader>
+        <div className="stack">
+          <label className="search-field">
+            <Ico as={IconSearch} />
+            <input className="ig-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} aria-label={T.search} />
+          </label>
+          <div className="ig-card list-card" data-variant="solid" data-bare>
+            <ul className="ig-rows names">
+              {people.map((x) => (
+                <li key={x.id}>
+                  <button type="button" className="name-row" onClick={() => { setSel(x.id); setCode(''); setErr(false); }}>
+                    <Avatar id={x.id} name={x.name} size={40} />
+                    <span className="grow">{x.name}</span>
+                    <Ico as={IconChevronRight} size={18} className="faint" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <button type="button" className="ig-button admin-link" data-variant="ghost" onClick={() => { setSel(ADMIN_ID); setCode(''); setErr(false); }}>
+            <Ico as={IconKey} /> {T.admin}
+          </button>
+        </div>
+      </>
+    );
   }
 
   return (
-    <div className="entry">
-      {head}
-      <section className="wrap stack">
-        <div className="appear">
-          <h1 className="entry-title">{T.whoAreYou}</h1>
-          <p className="muted big">{T.tapYourName}</p>
-        </div>
-        <label className="search">
-          <Ico as={Search} size={20} />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} aria-label={T.search} />
-        </label>
-        <div className="name-grid">
-          {people.map((x, i) => (
-            <button type="button" key={x.id} className="name-btn appear" style={{ '--i': Math.min(i, 14) } as React.CSSProperties} onClick={() => { setSel(x.id); setCode(''); setErr(false); }}>
-              <Avatar id={x.id} name={x.name} size={40} />
-              <span>{x.name}</span>
-            </button>
-          ))}
-        </div>
-        <button type="button" className="btn btn-ghost admin-link" onClick={() => { setSel(ADMIN_ID); setCode(''); setErr(false); }}>
-          <Ico as={KeyRound} size={18} /> {T.admin}
-        </button>
-      </section>
-    </div>
+    <>
+      <Header right={langSwitch} />
+      <main className="ig-main entry">
+        <div className="content">{body}</div>
+      </main>
+    </>
   );
 }

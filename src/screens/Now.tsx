@@ -1,36 +1,39 @@
-import { useState, type CSSProperties } from 'react';
-import { History, Plus, Star as StarIcon, WifiOff } from 'lucide-react';
+import { useState } from 'react';
+import { IconChevronDown, IconHistory, IconPlus, IconStar, IconWifiOff } from '@tabler/icons-react';
 import { useApp } from '../state.tsx';
 import type { Ev, Guest } from '../lib/types.ts';
 import { abs, dayKey, hm } from '../lib/time.ts';
 import { BOTH, fmtDate, fmtDay, relIn, relLeft } from '../lib/i18n.ts';
 import { dayEvents, dayStats, departureOf, guestPhase, inLane, isDone, laneNow, nextCritical, progressOf } from '../lib/engine.ts';
-import { TopBar } from '../ui/chrome.tsx';
-import { Bar, Chip, clickable, Countdown, Rolling, VenueLine } from '../ui/bits.tsx';
+import { Bar, clickable, Countdown, PageHeader, Rolling, SectionHead, VenueLine } from '../ui/bits.tsx';
 import { EventRow, MyTask } from '../ui/blocks.tsx';
-import { GUEST_COLOR, Ico, KindTile } from '../ui/icons.tsx';
+import { DoneMark, Ico, KindIcon } from '../ui/icons.tsx';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function HeroCard() {
+/** Сводка: часы, день, сколько пунктов прошло и когда конец дня. */
+function Summary() {
   const { now, lang, T, data, evs } = useApp();
-  const day = data!.program.days.find((d) => d.date === dayKey(now));
+  const days = data!.program.days;
+  const day = days.find((d) => d.date === dayKey(now));
   const s = dayStats(evs, now);
   return (
-    <section className="card hero-card appear">
-      <Rolling text={hm(now)} className="clock-big" />
-      <div className="hero-date">
-        <span>{cap(fmtDay(now, lang))}</span>
-        {day && <Chip kind="plain">{T.dayOf(day.n, data!.program.days.length)}</Chip>}
+    <section className="ig-glass ig-card summary">
+      <div className="summary-top">
+        <Rolling text={hm(now)} className="clock-big" />
+        <span className="summary-date">
+          <b>{cap(fmtDay(now, lang))}</b>
+          {day && <span className="muted">{T.dayOf(day.n, days.length)}</span>}
+        </span>
       </div>
       {s && (
-        <div className="hero-prog">
-          <Bar value={s.done / s.total} color="var(--green)" />
-          <div className="hero-prog-text">
-            <span><b className="tnum">{s.done}</b> / {s.total} {T.dayDone}</span>
-            <span>{T.dayEnd} <b className="tnum">{s.estEnd ? '~' : ''}{hm(s.end)}</b></span>
+        <>
+          <Bar value={s.done / s.total} />
+          <div className="summary-meta">
+            <span><b className="num">{s.done} / {s.total}</b> {T.dayDone}</span>
+            <span>{T.dayEnd} <b className="num">{s.estEnd ? '~' : ''}{hm(s.end)}</b></span>
           </div>
-        </div>
+        </>
       )}
     </section>
   );
@@ -41,83 +44,84 @@ function Alerts() {
   const crit = nextCritical(evs, now);
   return (
     <>
-      {offline && <div className="alert appear"><Ico as={WifiOff} size={20} /><span>{T.offline}</span></div>}
+      {offline && (
+        <div className="ig-card notice" data-variant="solid">
+          <Ico as={IconWifiOff} className="faint" /> <span>{T.offline}</span>
+        </div>
+      )}
       {unseen > 0 && (
-        <div className="alert alert-warn appear" {...clickable(() => open({ type: 'changes' }))}>
-          <Ico as={History} size={20} />
-          <span className="alert-text"><b>{T.programUpdated}</b><span className="small">{T.changesN(unseen)}</span></span>
+        <div className="ig-card notice" data-variant="solid" {...clickable(() => open({ type: 'changes' }))}>
+          <Ico as={IconHistory} className="warning" />
+          <span className="grow"><b>{T.programUpdated}</b><br /><span className="muted small">{T.changesN(unseen)}</span></span>
         </div>
       )}
       {crit && (
-        <div className="alert alert-gold appear" {...clickable(() => open({ type: 'event', id: crit.id }))}>
-          <Ico as={StarIcon} size={22} />
-          <span className="alert-text"><b>{crit.title}</b><span className="small">{crit.start}, {relIn(crit.s - now, lang)}</span></span>
-          <Countdown ms={crit.s - now} className="alert-count" />
+        <div className="ig-card notice" data-variant="solid" {...clickable(() => open({ type: 'event', id: crit.id }))}>
+          <Ico as={IconStar} className="ev-star" />
+          <span className="grow"><b>{crit.title}</b><br /><span className="muted small">{crit.start}, {relIn(crit.s - now, lang)}</span></span>
+          <Countdown ms={crit.s - now} className="notice-count" />
         </div>
       )}
     </>
   );
 }
 
-function NowItem({ e, upcoming }: { e: Ev; upcoming?: boolean }) {
+/** Одна строка в карточке гостя: «Сейчас» или «Далее». */
+function Slot({ e, next }: { e: Ev; next?: boolean }) {
   const { now, lang, T, open, person } = useApp();
+  const who = e.duties.map((d) => person(d.personId)?.name).filter(Boolean).join(', ');
   return (
-    <div className={`now-item${upcoming ? ' is-next' : ''}`} {...clickable(() => open({ type: 'event', id: e.id }))}>
-      <KindTile kind={e.kind} size={46} />
-      <div className="now-item-body">
-        <div className="now-item-top">
-          {upcoming ? <Chip kind="next">{T.next} {e.start}</Chip> : <Chip kind="now">{T.now}</Chip>}
-          {upcoming ? <span className="small muted">{relIn(e.s - now, lang)}</span> : <span className="small">{T.untilT(`${e.estEnd ? '~' : ''}${hm(e.e)}`)}</span>}
-        </div>
-        <div className="now-item-title">{e.title}</div>
-        {!upcoming && (
-          <div className="erow-live">
+    <li {...clickable(() => open({ type: 'event', id: e.id }))}>
+      <span className="slot-icon"><KindIcon kind={e.kind} /></span>
+      <span className="grow slot-body">
+        <span className={`slot-label${next ? '' : ' tint'}`}>{next ? `${T.next} ${e.start}` : `${T.now}, ${T.untilT(`${e.estEnd ? '~' : ''}${hm(e.e)}`)}`}</span>
+        <span className="slot-title">{e.title}</span>
+        {!next && (
+          <span className="ev-live">
             <Bar value={progressOf(e, now)} />
-            <span className="small muted">{relLeft(e.e - now, lang)}</span>
-          </div>
+            <span className="ev-sub">{relLeft(e.e - now, lang)}</span>
+          </span>
         )}
+        {next && <span className="ev-sub">{relIn(e.s - now, lang)}</span>}
         <VenueLine e={e} />
-        {e.duties.length > 0 && <div className="small muted">{e.duties.map((d) => person(d.personId)?.name).filter(Boolean).join(', ')}</div>}
-      </div>
-    </div>
+        {who && <span className="ev-sub">{who}</span>}
+      </span>
+    </li>
   );
 }
 
 function GuestCard({ g }: { g: Guest }) {
   const { evs, now, T, lang, venue } = useApp();
   const phase = guestPhase(evs, g, now);
-  const color = GUEST_COLOR[g.id];
-  if (phase === 'departed') {
-    const dep = departureOf(evs, g);
-    return (
-      <div className="guest-gone" style={{ '--g': color } as CSSProperties}>
-        <span className="guest-name">{g.name}</span>
-        <Chip kind="done">{T.departed}{dep ? ` ${fmtDate(dep.s, lang)} ${dep.start}` : ''}</Chip>
-      </div>
-    );
-  }
   const ln = laneNow(evs, g.id, now);
   const where = ln.last?.venueId ? venue(ln.last.venueId) : undefined;
+  const dep = departureOf(evs, g);
   return (
-    <section className="card guest-card appear" style={{ '--g': color } as CSSProperties}>
+    <section className="ig-glass ig-card guest">
       <div className="guest-head">
-        <span className="guest-name">{g.name}</span>
-        {g.companion && <span className="small muted">+ {g.companion}</span>}
+        <h3 className="guest-title">{g.name}</h3>
+        {g.companion && <span className="faint small">{g.companion}</span>}
       </div>
-      {phase === 'before' ? (
+      {phase === 'departed' ? (
+        <p className="muted row-inline"><DoneMark size={18} /> {T.departed}{dep ? `, ${fmtDate(dep.s, lang)} ${dep.start}` : ''}</p>
+      ) : phase === 'before' ? (
         <p className="muted">{T.notArrived}: {fmtDate(abs(g.arrival.date, g.arrival.time), lang)} {g.arrival.time}</p>
       ) : (
-        <>
+        <ul className="ig-rows slots">
           {ln.cur ? (
-            <NowItem e={ln.cur} />
+            <Slot e={ln.cur} />
           ) : (
-            <div className="guest-free">
-              <Chip kind="plain">{T.free}</Chip>
-              {where && <span className="small muted">{where.short}{ln.last?.venueGuessed ? `, ${T.approx}` : ''}</span>}
-            </div>
+            <li>
+              <span className="slot-icon faint">—</span>
+              <span className="grow slot-body">
+                <span className="slot-label">{T.now}</span>
+                <span className="slot-title">{T.free}</span>
+                {where && <span className="ev-sub">{where.short}{ln.last?.venueGuessed ? `, ${T.approx}` : ''}</span>}
+              </span>
+            </li>
           )}
-          {ln.next && <NowItem e={ln.next} upcoming />}
-        </>
+          {ln.next && <Slot e={ln.next} next />}
+        </ul>
       )}
     </section>
   );
@@ -132,16 +136,17 @@ function GuestsNow() {
   const r = laneNow(evs, 'rob', now);
   const w = laneNow(evs, 'walter', now);
   const together = guestPhase(evs, rob, now) === 'here' && guestPhase(evs, walter, now) === 'here' && r.cur && w.cur && r.cur.id === w.cur.id;
-  const pPhase = pietro ? guestPhase(evs, pietro, now) : 'departed';
-  const showPietro = pietro && pPhase === 'here' && evs.some((e) => inLane(e, 'pietro') && dayKey(e.s) === dayKey(now));
+  const showPietro = pietro && guestPhase(evs, pietro, now) === 'here' && evs.some((e) => inLane(e, 'pietro') && dayKey(e.s) === dayKey(now));
   return (
     <div className="guests">
       {together ? (
-        <section className="card guest-card appear" style={{ '--g': GUEST_COLOR.both } as CSSProperties}>
-          <div className="guest-head"><span className="guest-name">{BOTH[lang]}</span></div>
-          <NowItem e={r.cur!} />
-          {r.next && <NowItem e={r.next} upcoming />}
-          {w.next && r.next?.id !== w.next.id && <NowItem e={w.next} upcoming />}
+        <section className="ig-glass ig-card guest">
+          <div className="guest-head"><h3 className="guest-title">{BOTH[lang]}</h3><span className="faint small">{rob.name}, {walter.name}</span></div>
+          <ul className="ig-rows slots">
+            <Slot e={r.cur!} />
+            {r.next && <Slot e={r.next} next />}
+            {w.next && r.next?.id !== w.next.id && <Slot e={w.next} next />}
+          </ul>
         </section>
       ) : (
         <>
@@ -155,51 +160,57 @@ function GuestsNow() {
 }
 
 function Today() {
-  const { evs, now, T, admin, open } = useApp();
+  const { evs, now, T } = useApp();
   const [showPast, setShowPast] = useState(false);
   const list = dayEvents(evs, dayKey(now));
   const past = list.filter((e) => isDone(e, now));
   const rest = list.filter((e) => !isDone(e, now));
-  const nextDay = list.length === 0 ? evs.find((e) => e.s > now) : null;
+  const nextAny = list.length === 0 ? evs.find((e) => e.s > now) : null;
   return (
-    <section className="section">
-      <div className="section-head">
-        <h2 className="h2">{T.todayProgram}</h2>
-        {admin && <button type="button" className="btn btn-small" onClick={() => open({ type: 'edit', id: null })}><Ico as={Plus} size={16} /> {T.addEvent}</button>}
+    <section>
+      <SectionHead title={T.todayProgram} meta={list.length ? `${past.length} / ${list.length}` : undefined} />
+      <div className="ig-card list-card" data-variant="solid" data-bare>
+        <ul className="ig-rows ev-list">
+          {past.length > 0 && (
+            <li className="past-row" {...clickable(() => setShowPast(!showPast))}>
+              <DoneMark />
+              <span className="grow">{T.pastN(past.length)}</span>
+              <span className="muted small">{showPast ? T.hide : T.show}</span>
+              <Ico as={IconChevronDown} size={18} className={`faint chev${showPast ? ' up' : ''}`} />
+            </li>
+          )}
+          {showPast && past.map((e) => <EventRow key={e.id} e={e} />)}
+          {rest.map((e) => <EventRow key={e.id} e={e} />)}
+          {list.length === 0 && <li className="muted">{T.nothingToday}</li>}
+          {nextAny && <EventRow e={nextAny} />}
+        </ul>
       </div>
-      {past.length > 0 && (
-        <button type="button" className="past-toggle" onClick={() => setShowPast(!showPast)}>
-          <span className="done-mark">✓</span> {T.pastN(past.length)} <span className="muted">{showPast ? T.hide : T.show}</span>
-        </button>
-      )}
-      {showPast && past.map((e, i) => <EventRow key={e.id} e={e} i={i} />)}
-      {rest.map((e, i) => <EventRow key={e.id} e={e} i={i} />)}
-      {list.length === 0 && <p className="muted">{T.nothingToday}</p>}
-      {nextDay && (
-        <>
-          <p className="label">{T.nextEvent}</p>
-          <EventRow e={nextDay} />
-        </>
-      )}
     </section>
   );
 }
 
 export function Now() {
-  const { T, evs, now } = useApp();
+  const { T, evs, now, admin, open } = useApp();
   const ended = evs.length > 0 && now > Math.max(...evs.map((e) => e.e));
   return (
-    <>
-      <TopBar title={T.tabNow} />
-      <div className="wrap stack">
-        <HeroCard />
-        {ended && <p className="card">{T.visitEnded}</p>}
-        <Alerts />
-        <MyTask />
-        <h2 className="h2">{T.guestsNow}</h2>
-        <GuestsNow />
+    <div className="content">
+      <PageHeader
+        title={T.tabNow}
+        actions={admin ? <button type="button" className="ig-button" data-variant="primary" onClick={() => open({ type: 'edit', id: null })}><Ico as={IconPlus} /> {T.addEvent}</button> : undefined}
+      />
+      <div className="ig-sections">
+        <div className="stack">
+          <Summary />
+          {ended && <p className="ig-card" data-variant="solid">{T.visitEnded}</p>}
+          <Alerts />
+          <MyTask />
+        </div>
+        <section>
+          <SectionHead title={T.guestsNow} />
+          <GuestsNow />
+        </section>
         <Today />
       </div>
-    </>
+    </div>
   );
 }

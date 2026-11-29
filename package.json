@@ -12,9 +12,9 @@
     "seal": "node scripts/seal.ts"
   },
   "dependencies": {
-    "@fontsource/montserrat": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "@tabler/icons-react": "^3.54.0",
     "@vercel/blob": "^2.9.0",
-    "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "uqr": "^0.1.3"

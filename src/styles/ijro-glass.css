@@ -1,0 +1,464 @@
+/* Ijro Glass — переносимый CSS-кит. Подключается после tokens.css: все значения берутся из токенов.
+   Префикс ig- не конфликтует с Tailwind и чужими стилями. */
+
+/* ---------- База страницы ---------- */
+/* Размеры считаются с рамкой и отступом: width 100% у поля или вкладок не вылезает за край. */
+:where(.ig-page) *, :where(.ig-page) *::before, :where(.ig-page) *::after { box-sizing: border-box; }
+:where(.ig-glass, .ig-card, .ig-button, .ig-input, .ig-segmented, .ig-status, .ig-badge) { box-sizing: border-box; }
+.ig-page {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+/* Ambient: стеклу нужно, что размывать. Три мягких пятна за всем контентом, фиксированно. */
+.ig-ambient {
+  position: relative;
+  isolation: isolate;
+}
+.ig-ambient::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(75% 60% at 8% -8%, var(--ambient-blue), transparent 70%),
+    radial-gradient(80% 65% at 90% 112%, var(--ambient-violet), transparent 72%),
+    radial-gradient(90% 75% at 45% 50%, color-mix(in oklab, var(--ambient-blue) 55%, transparent), transparent 75%);
+}
+/* Внутри превью и карточек-демо пятна живут в своём блоке, а не во вьюпорте. */
+.ig-ambient[data-scope="local"]::before {
+  position: absolute;
+  border-radius: inherit;
+}
+
+/* ---------- Liquid Glass ----------
+   Пять слоёв: полупрозрачная заливка, размытие с насыщенностью, блик по диагонали (::after),
+   внутренняя светлая кромка и тень снизу, мягкая внешняя тень. Рамки-линии нет: форму держат слои. */
+.ig-glass {
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+  box-shadow:
+    inset 0 0 24px -12px color-mix(in oklab, var(--glass-rim) 60%, transparent),
+    inset 0 -10px 14px -12px var(--glass-shadow),
+    var(--shadow-floating);
+}
+.ig-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(158deg, color-mix(in oklab, var(--glass-rim) 16%, transparent) 0%,
+      color-mix(in oklab, var(--glass-rim) 5%, transparent) 26%, transparent 46%),
+    linear-gradient(to top, color-mix(in oklab, var(--glass-rim) 6%, transparent) 0%, transparent 22%);
+}
+/* Плотное стекло: шапка, вкладки, меню, диалоги — там много мелкого текста. */
+.ig-glass[data-strength="strong"] {
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate-strong));
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate-strong));
+}
+/* Стекло на стекле не бывает: вложенный блок получает сплошную поверхность. */
+.ig-glass .ig-glass {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--shadow-raised);
+}
+.ig-glass .ig-glass::after { display: none; }
+
+/* Где прозрачность мешает (настройка системы, высокий контраст, старый браузер) — стекло сплошное. */
+@supports not (backdrop-filter: blur(1px)) {
+  .ig-glass { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ig-glass, .ig-glass[data-strength="strong"] {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .ig-ambient::before { display: none; }
+}
+@media (prefers-contrast: more) {
+  .ig-glass {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--ink);
+  }
+  .ig-glass::after { display: none; }
+}
+
+/* ---------- Карточка ---------- */
+.ig-card {
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+}
+@media (min-width: 640px) { .ig-card { padding: var(--space-6); } }
+.ig-card[data-variant="solid"] {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-raised);
+}
+.ig-card[data-bare] { padding: 0; }
+.ig-card[data-interactive] {
+  transition: transform var(--dur-ui) var(--ease-ui), border-color var(--dur-ui) var(--ease-ui);
+}
+@media (hover: hover) {
+  .ig-card[data-interactive]:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+}
+
+/* ---------- Кнопка ---------- */
+.ig-button {
+  --btn-h: var(--control-m);
+  --btn-px: var(--space-6);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--btn-h);
+  padding-inline: var(--btn-px);
+  border: 0;
+  border-radius: var(--radius-control);
+  font: 600 15px/1.2 var(--font-ui);
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-ui) var(--ease-ui),
+    box-shadow var(--dur-ui) var(--ease-ui),
+    color var(--dur-ui) var(--ease-ui),
+    scale 200ms var(--ease-ui);
+}
+.ig-button svg { width: 20px; height: 20px; flex: none; }
+.ig-button[data-size="s"] { --btn-h: var(--control-s); --btn-px: var(--space-5); font-size: 14px; }
+.ig-button[data-size="l"] { --btn-h: var(--control-l); --btn-px: 28px; font-size: 16px; }
+.ig-button[data-icon="only"] { width: var(--btn-h); padding-inline: 0; }
+/* Видимая кнопка меньше 44px: зона нажатия добирается псевдоэлементом. */
+.ig-button[data-size="s"]::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit-min)) / 2));
+}
+.ig-button:active:not([aria-disabled="true"]) { scale: 0.97; }
+.ig-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Основная: тонированное стекло. Тонкая внутренняя линия в 3px от края — подпись системы. */
+.ig-button[data-variant="primary"] {
+  color: var(--on-tint);
+  background-color: color-mix(in oklab, var(--tint) 92%, transparent);
+  background-image: linear-gradient(158deg, color-mix(in oklab, #ffffff 22%, transparent) 0%,
+    color-mix(in oklab, #ffffff 6%, transparent) 30%, transparent 52%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6);
+  backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow:
+    inset 0 0 18px -8px color-mix(in oklab, #ffffff 60%, transparent),
+    inset 0 -8px 12px -10px var(--glass-shadow),
+    var(--shadow-raised);
+}
+.ig-button[data-variant="primary"]::before,
+.ig-button[data-variant="glass"]::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in oklab, currentColor 34%, transparent);
+  border-radius: calc(var(--radius-control) - 3px);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  /* При наведении основная кнопка «оттаивает» в прозрачное стекло с синей подписью. */
+  .ig-button[data-variant="primary"]:hover:not([aria-disabled="true"]) {
+    color: var(--tint);
+    background-color: color-mix(in oklab, var(--surface-2) 60%, transparent);
+    box-shadow:
+      inset 0 0 22px -8px color-mix(in oklab, var(--tint) 45%, transparent),
+      inset 0 -8px 12px -10px var(--glass-shadow),
+      var(--shadow-floating);
+  }
+}
+/* Стеклянная: вторичное действие на ambient-фоне (шапка страницы). */
+.ig-button[data-variant="glass"] {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow:
+    inset 0 0 24px -12px color-mix(in oklab, var(--glass-rim) 60%, transparent),
+    inset 0 -10px 14px -12px var(--glass-shadow),
+    var(--shadow-floating);
+}
+/* Контурная: действие внутри карточки (на стекле стекло не кладём). */
+.ig-button[data-variant="outline"] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-raised);
+}
+.ig-button[data-variant="ghost"] { color: var(--ink-2); }
+.ig-button[data-variant="danger"] { color: #ffffff; background: var(--status-danger); box-shadow: var(--shadow-raised); }
+@media (hover: hover) {
+  .ig-button[data-variant="outline"]:hover:not([aria-disabled="true"]) { box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-raised); }
+  .ig-button[data-variant="ghost"]:hover:not([aria-disabled="true"]) { color: var(--ink); background: var(--surface-2); }
+}
+.ig-button[aria-disabled="true"] {
+  cursor: not-allowed;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ig-button[aria-disabled="true"]::before { display: none; }
+
+/* ---------- Поле ввода ---------- */
+.ig-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ig-field > label { font: 600 14px/1.2 var(--font-ui); color: var(--ink-2); }
+.ig-input {
+  width: 100%;
+  height: var(--control-m);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 16px/1.4 var(--font-ui);
+  transition: border-color var(--dur-ui) var(--ease-ui), box-shadow var(--dur-ui) var(--ease-ui);
+}
+textarea.ig-input { height: auto; min-height: 112px; padding-block: 12px; resize: vertical; }
+.ig-input::placeholder { color: var(--ink-3); }
+.ig-input:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 30%, transparent); }
+.ig-input[aria-invalid="true"] { border-color: var(--danger); }
+.ig-field-hint { font: 500 13px/1.45 var(--font-ui); color: var(--ink-3); }
+.ig-field-error { font: 500 13px/1.45 var(--font-ui); color: var(--danger); }
+
+/* ---------- Segmented (вкладки-переключатели) ---------- */
+.ig-segmented {
+  display: inline-flex;
+  min-height: var(--control-m);
+  align-items: stretch;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ig-segmented > a, .ig-segmented > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 14px/1.2 var(--font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--dur-ui) var(--ease-ui), background-color var(--dur-ui) var(--ease-ui);
+}
+.ig-segmented > [aria-current="page"], .ig-segmented > [aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-raised);
+}
+.ig-segmented .ig-count { font: 600 12px/1 var(--font-ui); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) {
+  .ig-segmented { display: flex; width: 100%; }
+  .ig-segmented > * { flex: 1 0 auto; }
+}
+
+/* ---------- Плашка статуса: «сигнальный флажок» со срезанными углами ---------- */
+.ig-status {
+  --tone: var(--status-neutral);
+  --tone-ink: #ffffff;
+  --ch: 6px;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  color: var(--tone-ink);
+  background: var(--tone);
+  font: 700 11px/1 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  clip-path: polygon(var(--ch) 0, 100% 0, 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, 0 100%, 0 var(--ch));
+}
+.ig-status[data-tone="success"] { --tone: var(--status-success); }
+.ig-status[data-tone="warning"] { --tone: var(--status-warning); --tone-ink: var(--status-warning-ink); }
+.ig-status[data-tone="danger"] { --tone: var(--status-danger); }
+.ig-status[data-tone="info"] { --tone: var(--status-info); }
+.ig-status[data-tone="ink"] { --tone: var(--ink); --tone-ink: var(--surface); }
+
+/* Бейдж-счётчик в меню и вкладках. */
+.ig-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: var(--radius-s);
+  background: var(--tint);
+  color: var(--on-tint);
+  font: 700 11px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Список строк внутри карточки ---------- */
+.ig-rows { list-style: none; margin: 0; padding: 0; }
+.ig-rows > li { display: flex; align-items: center; gap: var(--space-3); padding-block: 12px; min-width: 0; }
+.ig-rows > li + li { border-top: 1px solid var(--line); }
+.ig-rows .ig-meta { font: 500 14px/1.55 var(--font-ui); color: var(--ink-3); }
+
+/* ---------- Каркас приложения ---------- */
+.ig-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  border-bottom: 1px solid var(--line);
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+.ig-header-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 68px;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: max(var(--space-3), env(safe-area-inset-left, 0px)) max(var(--space-3), env(safe-area-inset-right, 0px));
+}
+@media (min-width: 640px) { .ig-header-inner { height: var(--header-h); padding-inline: var(--space-4); } }
+@media (min-width: 768px) { .ig-header-inner { padding-inline: var(--space-8); } }
+
+.ig-shell { display: flex; max-width: var(--content-max); margin-inline: auto; }
+.ig-sidebar { display: none; width: var(--sidebar-w); flex: none; }
+@media (min-width: 768px) { .ig-sidebar { display: block; } }
+.ig-sidebar > .ig-glass {
+  position: sticky;
+  top: calc(var(--header-h) + 4px);
+  margin: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-panel);
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+}
+.ig-main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-5) var(--space-3) calc(var(--tabbar-h) + var(--space-8));
+}
+@media (min-width: 640px) { .ig-main { padding: var(--space-6) var(--space-4); } }
+@media (min-width: 768px) { .ig-main { padding: var(--space-8) var(--space-6); } }
+@media (min-width: 1024px) { .ig-main { padding-inline: var(--space-8); } }
+
+/* Пункт меню: 48px, активный — шаг поверхности выше и синяя метка 2px слева. */
+.ig-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ig-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 48px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--ink-2);
+  font: 600 16px/1.2 var(--font-ui);
+  text-decoration: none;
+  transition: background-color var(--dur-ui) var(--ease-ui), color var(--dur-ui) var(--ease-ui);
+}
+.ig-nav a svg { width: 20px; height: 20px; flex: none; color: var(--ink-3); }
+.ig-nav a:hover { background: var(--surface-2); color: var(--ink); }
+.ig-nav a[aria-current="page"] { background: var(--surface-2); color: var(--ink); }
+.ig-nav a[aria-current="page"] svg { color: var(--tint); }
+.ig-nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2px;
+  height: 20px;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--tint);
+}
+.ig-nav .ig-nav-child a { height: 44px; font-size: 15px; font-weight: 500; }
+.ig-nav .ig-badge { margin-left: auto; }
+
+/* Нижняя панель вкладок на телефоне: плавающее плотное стекло. */
+.ig-tabbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-header);
+  padding: 4px max(var(--space-3), env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(var(--space-3), env(safe-area-inset-left, 0px));
+}
+@media (min-width: 768px) { .ig-tabbar { display: none; } }
+.ig-tabbar > .ig-glass {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.ig-tabbar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: var(--tabbar-h);
+  color: var(--ink-3);
+  font: 600 11px/1 var(--font-ui);
+  text-decoration: none;
+}
+.ig-tabbar a svg { width: 24px; height: 24px; }
+.ig-tabbar a[aria-current="page"] { color: var(--tint); }
+
+/* ---------- Шапка страницы и секции ---------- */
+.ig-page-header { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6); }
+.ig-page-header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.ig-page-title {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 10rem;
+  font: 700 clamp(1.375rem, 1.15rem + 1.05vw, 1.75rem)/1.18 var(--font-ui);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.ig-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ig-sections { display: flex; flex-direction: column; gap: var(--space-8); }
+@media (min-width: 1024px) { .ig-sections { gap: var(--space-12); } }
+.ig-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--space-4); margin-bottom: var(--space-4); }
+.ig-section-title { margin: 0; font: 700 clamp(1.0625rem, 0.99rem + 0.35vw, 1.25rem)/1.25 var(--font-ui); letter-spacing: -0.006em; }
+.ig-section-meta { font: 600 12px/1.3 var(--font-ui); letter-spacing: 0.01em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.ig-num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ig-button, .ig-card, .ig-nav a, .ig-input, .ig-segmented > * { transition-duration: 0.01ms; }
+  .ig-card[data-interactive]:hover { transform: none; }
+}

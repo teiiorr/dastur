@@ -1,35 +1,25 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { MapPin } from 'lucide-react';
+import { IconMapPin } from '@tabler/icons-react';
 import { useApp } from '../state.tsx';
-import type { Ev, Lane } from '../lib/types.ts';
+import type { Ev } from '../lib/types.ts';
 import { initials } from '../lib/codes.ts';
 import { clockText, hm } from '../lib/time.ts';
-import { daysText, ROLE, shortGuest } from '../lib/i18n.ts';
+import { daysText, ROLE } from '../lib/i18n.ts';
 import { isLive } from '../lib/engine.ts';
-import { Ico, laneColor } from './icons.tsx';
+import { Ico } from './icons.tsx';
 
 const missing = new Set<string>();
-const PALETTE = ['#5aa9ff', '#4ade80', '#f472b6', '#ffa94d', '#c084fc', '#2dd4bf', '#ff6b8b', '#a79bff', '#d2ae6d', '#7dd3fc'];
-const colorFor = (id: string) => PALETTE[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
 
-/** Круглое фото человека; если фото нет — цветные инициалы. */
-export function Avatar({ id, name, size = 44, on, onClick, dir = 'people' }: {
-  id: string; name: string; size?: number; on?: boolean; onClick?: () => void; dir?: string;
+/** Круглое фото; если фото нет — инициалы. */
+export function Avatar({ id, name, size = 40, me, busy, dir = 'people' }: {
+  id: string; name: string; size?: number; me?: boolean; busy?: boolean; dir?: string;
 }) {
   const src = `${dir}/${id}.jpg`;
   const [err, setErr] = useState(missing.has(src));
-  const c = colorFor(id);
-  const style = { '--s': `${size}px`, '--c': c, '--cb': `${c}2e` } as CSSProperties;
-  const body = err ? (
-    <span className="av-ini">{initials(name)}</span>
-  ) : (
-    <img src={src} alt="" loading="lazy" onError={() => { missing.add(src); setErr(true); }} />
-  );
-  const cls = `av${on ? ' av-on' : ''}`;
-  return onClick ? (
-    <button type="button" className={cls} style={style} onClick={onClick} aria-label={name}>{body}</button>
-  ) : (
-    <span className={cls} style={style}>{body}</span>
+  return (
+    <span className="av" style={{ '--s': `${size}px` } as CSSProperties} data-me={me || undefined} data-busy={busy || undefined} aria-hidden>
+      {err ? initials(name) : <img src={src} alt="" loading="lazy" onError={() => { missing.add(src); setErr(true); }} />}
+    </span>
   );
 }
 
@@ -56,63 +46,47 @@ export function Rolling({ text, className }: { text: string; className?: string 
 export function Countdown({ ms, className }: { ms: number; className?: string }) {
   const { lang } = useApp();
   const t = clockText(ms);
-  return t ? <Rolling text={t} className={className} /> : <span className={`${className ?? ''} cd-days`}>{daysText(ms, lang)}</span>;
+  return t ? <Rolling text={t} className={className} /> : <span className={className}>{daysText(ms, lang)}</span>;
 }
 
-export function Bar({ value, color }: { value: number; color?: string }) {
+export function Bar({ value }: { value: number }) {
   return (
     <span className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
-      <i style={{ width: `${Math.max(2, value * 100)}%`, ...(color ? { background: color } : {}) }} />
+      <i style={{ width: `${Math.max(1.5, value * 100)}%` }} />
     </span>
   );
 }
 
-export function Chip({ kind, children }: { kind: 'now' | 'next' | 'done' | 'changed' | 'cancel' | 'mine' | 'plain'; children: ReactNode }) {
-  return <span className={`chip chip-${kind}`}>{children}</span>;
-}
-
-export function GuestChip({ lanes }: { lanes: Lane[] }) {
-  const { lang } = useApp();
-  const c = laneColor(lanes);
+/** Подпись сверху, значение снизу. */
+export function Kv({ k, children }: { k: ReactNode; children: ReactNode }) {
   return (
-    <span className="chip chip-guest" style={{ '--c': c, '--cb': `${c}26` } as CSSProperties}>
-      {shortGuest(lanes, lang)}
-    </span>
-  );
-}
-
-/** Подпись сверху, значение снизу — крупно и понятно. */
-export function Kv({ k, children, className }: { k: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <div className={`kv ${className ?? ''}`}>
-      <span className="label">{k}</span>
-      <div className="kv-v">{children}</div>
+    <div className="kv">
+      <span className="kv-label">{k}</span>
+      <div className="kv-value">{children}</div>
     </div>
   );
 }
 
-export function timeRange(e: Ev): string {
-  return `${e.start}–${e.estEnd ? '~' : ''}${hm(e.e)}`;
-}
+export const timeRange = (e: Ev) => `${e.start}–${e.estEnd ? '~' : ''}${hm(e.e)}`;
 
-/** Место: тап открывает карточку места с кнопками карт. */
+/** Место: нажатие открывает карточку места с картами. */
 export function VenueLine({ e }: { e: Ev }) {
   const { venue, open, T } = useApp();
   const v = venue(e.venueId);
   if (!v) return null;
   return (
     <button type="button" className="venue-line" onClick={(ev) => { ev.stopPropagation(); open({ type: 'venue', id: v.id }); }}>
-      <Ico as={MapPin} size={15} />
+      <Ico as={IconMapPin} size={16} />
       <span>
         {e.kind === 'transfer' ? '→ ' : ''}
         {v.short}
-        {e.venueGuessed && <span className="faint">, {T.approx}</span>}
+        {e.venueGuessed ? `, ${T.approx}` : ''}
       </span>
     </button>
   );
 }
 
-/** Ответственные: фото и имена; тап — карточка человека с кнопкой «Позвонить». */
+/** Ответственные: фото и имя; нажатие открывает карточку человека. */
 export function People({ ids, size = 36, roles, exclude }: { ids: string[]; size?: number; roles?: Record<string, string | undefined>; exclude?: string | null }) {
   const { person, open, now, evs, lang } = useApp();
   const list = ids.filter((id) => id !== exclude);
@@ -125,8 +99,8 @@ export function People({ ids, size = 36, roles, exclude }: { ids: string[]; size
         const busy = evs.some((e) => isLive(e, now) && e.duties.some((d) => d.personId === id));
         const role = roles?.[id];
         return (
-          <button type="button" key={id} className="person-chip" onClick={(ev) => { ev.stopPropagation(); open({ type: 'person', id }); }}>
-            <Avatar id={id} name={p.name} size={size} on={busy} />
+          <button type="button" key={id} className="person-row" onClick={(ev) => { ev.stopPropagation(); open({ type: 'person', id }); }}>
+            <Avatar id={id} name={p.name} size={size} busy={busy} />
             <span>
               {p.name}
               {role && role !== 'masul' && <span className="faint">, {ROLE[lang][role as keyof (typeof ROLE)['uz']]}</span>}
@@ -138,9 +112,7 @@ export function People({ ids, size = 36, roles, exclude }: { ids: string[]; size
   );
 }
 
-export function rolesOf(e: Ev): Record<string, string | undefined> {
-  return Object.fromEntries(e.duties.map((d) => [d.personId, d.role]));
-}
+export const rolesOf = (e: Ev): Record<string, string | undefined> => Object.fromEntries(e.duties.map((d) => [d.personId, d.role]));
 
 /** Блок, который ведёт себя как кнопка, но может содержать другие кнопки. */
 export function clickable(onClick: () => void) {
@@ -156,4 +128,26 @@ export function clickable(onClick: () => void) {
       }
     },
   };
+}
+
+/** Шапка страницы кита: заголовок слева, действия справа, ниже инструменты. */
+export function PageHeader({ title, actions, children }: { title: string; actions?: ReactNode; children?: ReactNode }) {
+  return (
+    <header className="ig-page-header">
+      <div className="ig-page-header-row">
+        <h1 className="ig-page-title">{title}</h1>
+        {actions && <div className="ig-page-actions">{actions}</div>}
+      </div>
+      {children}
+    </header>
+  );
+}
+
+export function SectionHead({ title, meta, id }: { title: string; meta?: ReactNode; id?: string }) {
+  return (
+    <div className="ig-section-head" id={id}>
+      <h2 className="ig-section-title">{title}</h2>
+      {meta != null && <span className="ig-section-meta">{meta}</span>}
+    </div>
+  );
 }

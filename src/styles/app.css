@@ -1,0 +1,1032 @@
+/* Стили приложения поверх кита Ijro Glass: только токены, без плашек и полосок. */
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-ui);
+}
+
+a {
+  color: inherit;
+}
+
+[role='button'] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Текст ---------- */
+.muted {
+  color: var(--ink-2);
+}
+
+.faint {
+  color: var(--ink-3);
+}
+
+.tint {
+  color: var(--tint);
+}
+
+.success {
+  color: var(--success);
+}
+
+.warning {
+  color: var(--warning);
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.small {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.big {
+  font: 700 19px/1.3 var(--font-ui);
+}
+
+.lead {
+  font-size: 17px;
+  margin: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.center {
+  text-align: center;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+p {
+  margin: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Ширина контента для чтения. */
+.content {
+  max-width: 980px;
+}
+
+.ig-shell {
+  min-height: calc(100vh - 68px);
+}
+
+/* ---------- Шапка ---------- */
+.brand-mark {
+  height: 30px;
+  width: auto;
+}
+
+.brand {
+  font: 800 19px/1 var(--font-ui);
+  letter-spacing: -0.02em;
+}
+
+.hdr-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hdr-clock {
+  font: 700 18px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  padding-inline: var(--space-2);
+}
+
+.avatar-btn {
+  display: grid;
+  place-items: center;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.lang-switch,
+.menu .ig-segmented {
+  display: inline-flex;
+  width: auto;
+  min-height: 40px;
+  flex: none;
+}
+
+.lang-switch > *,
+.menu .ig-segmented > * {
+  flex: 0 0 auto;
+}
+
+.lang-switch > button {
+  padding-inline: 10px;
+}
+
+/* ---------- Круглое фото ---------- */
+.av {
+  --s: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-2);
+  font: 700 calc(var(--s) * 0.36) / 1 var(--font-ui);
+  letter-spacing: 0.01em;
+}
+
+.av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.av[data-me] {
+  background: color-mix(in oklab, var(--tint) 14%, transparent);
+  box-shadow: none;
+  color: var(--tint);
+}
+
+.av[data-busy] {
+  box-shadow: 0 0 0 2px var(--success);
+}
+
+/* ---------- Сводка ---------- */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.summary-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.clock-big {
+  font: 700 52px/1 var(--font-ui);
+  letter-spacing: -0.02em;
+}
+
+.summary-date {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+}
+
+.summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* ---------- Полоса прогресса ---------- */
+.bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--line) 85%, transparent);
+  overflow: hidden;
+}
+
+.bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--tint);
+  transition: width var(--dur-ui) var(--ease-ui);
+}
+
+/* ---------- Цифры ---------- */
+.roll {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.dg {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  width: 0.62em;
+  text-align: center;
+}
+
+.dg-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--dur-ui) var(--ease-ui);
+}
+
+.dg-strip > span {
+  height: 1em;
+  line-height: 1;
+}
+
+.roll-sep {
+  display: inline-block;
+  width: 0.3em;
+  text-align: center;
+}
+
+/* ---------- Сообщения ---------- */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.notice-count {
+  font: 700 22px/1 var(--font-ui);
+}
+
+/* ---------- Ваша задача ---------- */
+.mytask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mytask .ig-section-head {
+  margin-bottom: 0;
+}
+
+.mytask-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.mytask-when {
+  font: 700 19px/1.3 var(--font-ui);
+}
+
+.mytask-digits {
+  font: 700 42px/1 var(--font-ui);
+  letter-spacing: -0.02em;
+}
+
+.mytask[data-state='prep'] .mytask-digits,
+.mytask[data-state='prep'] .mytask-when {
+  color: var(--warning);
+}
+
+.mytask[data-state='urgent'] .mytask-digits,
+.mytask[data-state='urgent'] .mytask-when {
+  color: var(--danger);
+}
+
+.mytask[data-state='live'] .mytask-digits,
+.mytask[data-state='live'] .mytask-when {
+  color: var(--tint);
+}
+
+.mytask-ev {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: calc(var(--radius-card) - 8px);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.mytask-icon {
+  flex: none;
+  color: var(--ink-3);
+  padding-top: 2px;
+}
+
+.mytask-ev-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mytask-title {
+  font: 700 19px/1.3 var(--font-ui);
+  text-wrap: balance;
+}
+
+.mytask-time {
+  font: 600 16px/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Строки «подпись — значение» ---------- */
+.kv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.kv-label {
+  font: 600 14px/1.2 var(--font-ui);
+  color: var(--ink-2);
+}
+
+.kv-value {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.link-line {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tint);
+  font: 600 15px/1.4 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- Люди и место ---------- */
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 15px/1.3 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.venue-line {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 500 14px/1.45 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.venue-line svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actions > .ig-button {
+  flex: 1 1 auto;
+}
+
+a.ig-button {
+  text-decoration: none;
+}
+
+/* ---------- Списки на сплошной карточке ---------- */
+.ig-card.list-card {
+  padding: 2px var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .ig-card.list-card {
+    padding: 2px var(--space-6);
+  }
+}
+
+.ig-rows > li[role='button'] {
+  transition: background-color var(--dur-ui) var(--ease-ui);
+}
+
+@media (hover: hover) {
+  .ig-rows > li[role='button']:hover {
+    background: var(--surface-2);
+  }
+}
+
+.ig-rows.compact > li {
+  padding-block: 10px;
+}
+
+/* ---------- Строка программы ---------- */
+.ev-list > li.ev {
+  align-items: flex-start;
+  padding-block: 14px;
+}
+
+.ev-time {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 50px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ev-start {
+  font: 700 17px/1.35 var(--font-ui);
+}
+
+.ev-end {
+  font: 500 14px/1.4 var(--font-ui);
+  color: var(--ink-3);
+}
+
+.ev-icon {
+  flex: none;
+  padding-top: 1px;
+  color: var(--ink-3);
+}
+
+.ev-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ev-state {
+  font: 700 12px/1.3 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tint);
+}
+
+.ev-title {
+  font: 700 16px/1.4 var(--font-ui);
+  text-wrap: pretty;
+}
+
+.ev-star {
+  color: var(--warning);
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+.ev-meta {
+  font: 500 14px/1.5 var(--font-ui);
+  color: var(--ink-2);
+}
+
+.ev-sub {
+  font: 500 14px/1.5 var(--font-ui);
+  color: var(--ink-3);
+}
+
+.ev-note {
+  font: 600 14px/1.45 var(--font-ui);
+}
+
+.ev-live {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.ev-mine {
+  flex: none;
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+
+.ev-chev {
+  flex: none;
+  color: var(--ink-3);
+  margin-top: 3px;
+}
+
+/* Сейчас — синим, на шаг светлее. */
+.ev-list > li.is-now {
+  margin-inline: calc(var(--space-5) * -1);
+  padding-inline: var(--space-5);
+  background: color-mix(in oklab, var(--tint) 7%, var(--surface));
+}
+
+@media (min-width: 640px) {
+  .ev-list > li.is-now {
+    margin-inline: calc(var(--space-6) * -1);
+    padding-inline: var(--space-6);
+  }
+}
+
+.ev-list > li.is-now .ev-start,
+.ev-list > li.is-now .ev-icon {
+  color: var(--tint);
+}
+
+/* Прошло — серым, с галочкой. */
+.ev-list > li.is-done .ev-title,
+.ev-list > li.is-done .ev-start {
+  color: var(--ink-3);
+}
+
+.ev-list > li.is-done .ev-meta {
+  color: var(--ink-3);
+}
+
+.ev-list > li.is-cancelled .ev-title {
+  text-decoration: line-through;
+}
+
+.past-row {
+  font-weight: 600;
+}
+
+.chev {
+  transition: transform var(--dur-ui) var(--ease-ui);
+}
+
+.chev.up {
+  transform: rotate(180deg);
+}
+
+/* Линия «сейчас». */
+.ig-rows > li.now-line {
+  gap: var(--space-2);
+  padding-block: 6px;
+  border-top: 0;
+  color: var(--tint);
+  font: 700 13px/1 var(--font-ui);
+  letter-spacing: 0.02em;
+}
+
+.ig-rows > li.now-line + li {
+  border-top: 0;
+}
+
+.now-line::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tint);
+}
+
+/* ---------- Гости ---------- */
+.guests,
+.card-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .guests,
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+}
+
+.guest-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.guest-title {
+  margin: 0;
+  font: 700 19px/1.3 var(--font-ui);
+  letter-spacing: -0.006em;
+}
+
+.slots > li {
+  align-items: flex-start;
+}
+
+.slot-icon {
+  flex: none;
+  width: 24px;
+  padding-top: 2px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.slot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.slot-label {
+  font: 700 12px/1.3 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.slot-title {
+  font: 700 16px/1.4 var(--font-ui);
+}
+
+.slot-time {
+  width: 50px;
+  flex: none;
+}
+
+.guest-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ---------- Программа ---------- */
+.ig-segmented.days > button {
+  flex-direction: column;
+  gap: 0;
+  min-width: 46px;
+  padding-block: 4px;
+}
+
+.ig-segmented.days > button.is-past {
+  color: var(--ink-3);
+}
+
+.day-section .ig-section-head {
+  scroll-margin-top: 96px;
+}
+
+.share-day {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Вход ---------- */
+.entry .content {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.search-field {
+  position: relative;
+  display: block;
+}
+
+.search-field svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.search-field .ig-input {
+  padding-left: 44px;
+}
+
+.names > li {
+  padding-block: 0;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-link {
+  align-self: center;
+}
+
+.code-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.code-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.code-form {
+  width: 100%;
+  gap: var(--space-3);
+}
+
+.code-input {
+  height: var(--control-l);
+  font: 700 28px/1 var(--font-ui);
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.ig-button.wide {
+  width: 100%;
+}
+
+/* ---------- Нижние листы ---------- */
+.sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(10, 16, 38, 0.32);
+  animation: fade var(--dur-ui) var(--ease-ui) both;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-5) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  animation: rise var(--dur-panel) var(--ease-out) both;
+}
+
+@media (min-width: 768px) {
+  .sheet-wrap {
+    align-items: center;
+  }
+  .sheet {
+    border-radius: var(--radius-panel);
+    max-height: 86vh;
+  }
+}
+
+.sheet-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.sheet-kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-3);
+  font: 600 13px/1.2 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sheet-title {
+  margin: 0;
+  padding-right: 48px;
+  font: 700 22px/1.25 var(--font-ui);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.sheet-actions {
+  padding-top: var(--space-2);
+}
+
+.person-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.admin-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.shift-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit-min);
+  font-size: 15px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--tint);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field-row {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.field-row > .ig-field {
+  flex: 1;
+}
+
+.people-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-3);
+}
+
+.menu > li {
+  min-height: 56px;
+}
+
+.menu > li > svg {
+  color: var(--ink-3);
+}
+
+/* ---------- Штаб и инфо ---------- */
+.ig-rows > li.is-past {
+  opacity: 0.6;
+}
+
+.qr {
+  width: 200px;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: #ffffff;
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.orgs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding-bottom: var(--space-4);
+}
+
+.org-logo {
+  height: 56px;
+  width: auto;
+}
+
+.call-btns {
+  display: flex;
+  gap: var(--space-2);
+  flex: none;
+}
+
+/* ---------- Тестовое время и тост ---------- */
+.testbar {
+  position: relative;
+  z-index: calc(var(--z-header) + 1);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 6px var(--space-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  color: var(--warning);
+  font: 600 13px/1.4 var(--font-ui);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 28px);
+  translate: -50% 0;
+  z-index: var(--z-toast);
+  padding: 12px 18px;
+  border-radius: var(--radius-control);
+  font: 600 15px/1.3 var(--font-ui);
+  animation: fade var(--dur-ui) var(--ease-ui) both;
+}
+
+@media (min-width: 768px) {
+  .toast {
+    bottom: 28px;
+  }
+}
+
+/* ---------- Движение: тихое, 240–420ms ---------- */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.appear,
+.ig-main > .content {
+  animation: fade var(--dur-ui) var(--ease-ui) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .dg-strip,
+  .bar > i,
+  .chev {
+    animation: fade 1ms both;
+    transition: none;
+  }
+}

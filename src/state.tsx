@@ -110,7 +110,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [now, setNow] = useState(() => Date.now() + simOffset);
   const [offline, setOffline] = useState(false);
   const [lang, setLangState] = useState<Lang>(() => prefs.get<Lang>('lang', defaultLang()));
-  const [theme, setThemeState] = useState<'dark' | 'light'>(() => prefs.get('theme', 'dark'));
+  const [theme, setThemeState] = useState<'dark' | 'light'>(() => prefs.get('theme-ig', 'light'));
   const [tab, setTab] = useState<Tab>(initialRoute.current.tab);
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -136,7 +136,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0D0A0A' : '#F5EFE4');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0a1026' : '#f4f2ed');
   }, [theme]);
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -402,7 +402,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     T: STRINGS[lang],
     theme,
     setTheme: (t) => {
-      prefs.set('theme', t);
+      prefs.set('theme-ig', t);
       setThemeState(t);
     },
     tab,
