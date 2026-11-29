@@ -3,12 +3,12 @@ import { useApp } from '../state.tsx';
 import type { Ev, Guest } from '../lib/types.ts';
 import { dayKey, hm } from '../lib/time.ts';
 import { BOTH, fmtDate, fmtDay, relIn, relLeft } from '../lib/i18n.ts';
-import { dayEvents, departureOf, guestPhase, inLane, isDone, laneNow, myTask, progressOf } from '../lib/engine.ts';
-import { Bar, clickable, Rolling } from '../ui/bits.tsx';
+import { dayEvents, departureOf, guestPhase, inLane, isDone, laneNow, myTask } from '../lib/engine.ts';
+import { clickable, Rolling, Stories, TimeSpan } from '../ui/bits.tsx';
 import { EventRow } from '../ui/blocks.tsx';
 
 /**
- * Самый верх: часы и СЛЕДУЮЩЕЕ ЗАДАНИЕ человека.
+ * Самый верх: часы и СЛЕДУЮЩЕЕ ЗАДАНИЕ человека с фото тех, кто с ним.
  * Нажатие на карточку открывает «Менинг вазифаларим» (у админа — всю программу).
  */
 function Hero() {
@@ -17,6 +17,7 @@ function Hero() {
   const next = !me ? evs.find((e) => !e.cancelled && e.e > now) ?? null : null;
   const ev = task?.ev ?? next;
   const live = task ? task.live : !!next && next.s <= now;
+  const team = ev ? ev.duties.map((d) => d.personId).filter((id) => id !== me) : [];
   return (
     <section className={`ig-glass ig-card hero appear${live ? ' is-live' : ''}`} {...clickable(() => go(me ? 'mine' : 'program'))}>
       <Rolling text={hm(now)} className="hero-clock" />
@@ -27,14 +28,11 @@ function Hero() {
             {live && <span className="pulse" aria-hidden />}
             {me ? (live ? T.yourTaskNow : T.yourTask) : T.nextEvent}
           </span>
-          <span className="hero-next-time num">
-            {ev.start}
-            <span className="hero-next-end">–{hm(ev.e)}</span>
-          </span>
           {dayKey(ev.s) !== dayKey(now) && <span className="hero-next-day">{fmtDate(ev.s, lang)}</span>}
+          <TimeSpan e={ev} size="l" />
           <span className="hero-next-title">{ev.title}</span>
-          {live && <Bar value={progressOf(ev, now)} live />}
           <span className="hero-next-when">{live ? relLeft(ev.e - now, lang) : relIn(ev.s - now, lang)}</span>
+          <Stories ids={team} size={64} state={live ? 'now' : 'next'} />
         </span>
       ) : (
         me && <span className="hero-next-title success">✓ {T.allDone}</span>
@@ -63,17 +61,19 @@ function GuestCard({ g, title, i }: { g: Guest; title?: string; i: number }) {
           {ln.cur ? (
             <div className="g-now" {...goTo(ln.cur)}>
               <span className="g-label"><span className="pulse" aria-hidden />{T.nowLive}</span>
+              <TimeSpan e={ln.cur} />
               <span className="g-title">{ln.cur.title}</span>
-              <Bar value={progressOf(ln.cur, now)} live />
-              <span className="g-until num">{T.untilT(hm(ln.cur.e))}</span>
+              <Stories ids={ln.cur.duties.map((d) => d.personId)} size={52} state="now" />
             </div>
           ) : (
             <p className="g-free">{T.free}</p>
           )}
           {ln.next && (
             <div className="g-next" {...goTo(ln.next)}>
-              <span className="g-label num">{T.next} {ln.next.start}</span>
+              <span className="g-label">{T.next}</span>
+              <TimeSpan e={ln.next} />
               <span className="g-next-title">{ln.next.title}</span>
+              <Stories ids={ln.next.duties.map((d) => d.personId)} size={48} />
             </div>
           )}
         </>

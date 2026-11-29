@@ -6,7 +6,7 @@ import { fmtDate } from '../lib/i18n.ts';
 import { onDuty, problems } from '../lib/engine.ts';
 import { codeFor } from '../lib/codes.ts';
 import { copyText, tgShareHref } from '../lib/links.ts';
-import { Avatar, clickable } from '../ui/bits.tsx';
+import { Avatar, clickable, Faces } from '../ui/bits.tsx';
 import { PhotoUpload } from '../ui/PhotoUpload.tsx';
 
 export function Shtab() {
@@ -47,6 +47,7 @@ export function Shtab() {
             {duty.length === 0 && <li className="muted">{T.nobodyOnDuty}</li>}
             {duty.map(({ personId, ev }) => (
               <li key={`${personId}-${ev.id}`} className="row-li" {...clickable(() => open({ type: 'person', id: personId }))}>
+                <Avatar id={personId} size={56} />
                 <span className="grow">
                   <span className="row-name">{person(personId)?.name}</span>
                   <span className="row-sub tint num">{ev.start}–{hm(ev.e)} {ev.title}</span>
@@ -65,6 +66,7 @@ export function Shtab() {
               let title = '';
               let body = '';
               let target: string | null = null;
+              const faces = p.type === 'conflict' ? [p.personId] : p.type === 'noPhone' ? p.personIds : [];
               if (p.type === 'conflict') {
                 title = `${T.conflict}: ${person(p.personId)?.name}`;
                 body = `${fmtDate(p.a.s, lang)}, ${p.a.start}`;
@@ -90,6 +92,7 @@ export function Shtab() {
                   <span className="grow">
                     <span className="row-name warning">{title}</span>
                     {body && <span className="row-sub">{body}</span>}
+                    <Faces ids={faces} size={40} />
                   </span>
                 </li>
               );

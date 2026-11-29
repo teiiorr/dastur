@@ -25,6 +25,21 @@ export function headSquare(gray: ArrayLike<number>, sw: number, sh: number, W: n
   };
 }
 
+/**
+ * Квадрат по рамке лица (x, y, w, h — как отдаёт Apple Vision, от бровей до подбородка):
+ * лицо крупно и целиком, со лбом и линией волос. Не выходит за снимок.
+ */
+export function faceSquare(f: { x: number; y: number; w: number; h: number }, W: number, H: number, zoom = 1.9) {
+  const side = Math.round(Math.min(W, H, Math.max(f.w, f.h) * zoom));
+  const cx = f.x + f.w / 2;
+  const cy = f.y + f.h * 0.38;
+  return {
+    left: Math.round(Math.max(0, Math.min(W - side, cx - side / 2))),
+    top: Math.round(Math.max(0, Math.min(H - side, cy - side / 2))),
+    side,
+  };
+}
+
 /** Снимок с телефона → квадрат 480×480 по голове, JPEG. */
 export async function squarePhoto(file: File, size = 480): Promise<Blob> {
   const url = URL.createObjectURL(file);

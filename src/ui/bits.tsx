@@ -3,7 +3,7 @@ import { useApp } from '../state.tsx';
 import type { Ev } from '../lib/types.ts';
 import { clockText, hm } from '../lib/time.ts';
 import { daysText, ROLE } from '../lib/i18n.ts';
-import { isLive } from '../lib/engine.ts';
+import { isDone, isLive, progressOf } from '../lib/engine.ts';
 import { initials } from '../lib/codes.ts';
 import { telHref } from '../lib/links.ts';
 
@@ -53,6 +53,37 @@ export function Kv({ k, children }: { k: ReactNode; children: ReactNode }) {
 
 export const timeRange = (e: Ev) => `${e.start}–${hm(e.e)}`;
 
+/**
+ * Время пункта как в билете: начало слева красным, конец справа зелёным, одного размера.
+ * Между ними линия: впереди — серая (с «МЕНИКИ», если моё), сейчас — полоса хода,
+ * прошло — зелёная с ✓.
+ */
+export function TimeSpan({ e, mid, size }: { e: Ev; mid?: ReactNode; size?: 'l' | 'xl' }) {
+  const { now, T } = useApp();
+  const live = !e.cancelled && isLive(e, now);
+  const done = !e.cancelled && isDone(e, now);
+  const state = e.cancelled ? 'cancelled' : live ? 'now' : done ? 'done' : 'next';
+  return (
+    <span className="tspan" data-state={state} data-size={size}>
+      <span className="tspan-start num" aria-label={`${T.startLabel} ${e.start}`}>{e.start}</span>
+      <span className="tspan-track" aria-hidden>
+        {live ? <Bar value={progressOf(e, now)} live /> : done ? <b className="tspan-mid">✓</b> : mid ? <b className="tspan-mid">{mid}</b> : null}
+      </span>
+      <span className="tspan-end num" aria-label={`${T.endLabel} ${hm(e.e)}`}>{hm(e.e)}</span>
+    </span>
+  );
+}
+
+/** Подпись автора внизу экрана. */
+export function Credit() {
+  return (
+    <p className="credit">
+      Designed and developed by{' '}
+      <a href="https://teiior.uz" target="_blank" rel="noreferrer">teiior</a>
+    </p>
+  );
+}
+
 /** Место текстом; нажатие открывает карточку места с картой. */
 export function VenueLine({ e }: { e: Ev }) {
   const { venue, open, T } = useApp();
@@ -100,11 +131,11 @@ export function Stories({ ids, size = 64, state = 'next' }: { ids: string[]; siz
   if (!ids.length) return null;
   return (
     <span className="stories" style={{ '--s': `${size}px` } as CSSProperties}>
-      {ids.map((id) => {
+      {ids.map((id, k) => {
         const p = person(id);
         if (!p) return null;
         return (
-          <button type="button" key={id} className="story" data-state={state} onClick={(ev) => { ev.stopPropagation(); open({ type: 'person', id }); }}>
+          <button type="button" key={id} className="story" data-state={state} style={{ '--k': k } as CSSProperties} onClick={(ev) => { ev.stopPropagation(); open({ type: 'person', id }); }}>
             <span className="story-ring"><Avatar id={id} size={size} /></span>
             <span className="story-name">{p.name}</span>
           </button>

@@ -1,18 +1,26 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useApp } from '../state.tsx';
 import type { Ev } from '../lib/types.ts';
-import { dayKey, hm, MIN } from '../lib/time.ts';
-import { fmtDate, relLeft } from '../lib/i18n.ts';
-import { isDone, isLive, isMine, myTask, progressOf } from '../lib/engine.ts';
+import { dayKey, MIN } from '../lib/time.ts';
+import { fmtDate, fmtDay, relLeft } from '../lib/i18n.ts';
+import { isDone, isLive, isMine, myTask } from '../lib/engine.ts';
 import { yandexHref } from '../lib/links.ts';
-import { Bar, clickable, Countdown, Stories, VenueLine } from './bits.tsx';
+import { clickable, Countdown, Stories, TimeSpan, VenueLine } from './bits.tsx';
 
 /**
- * Строка программы. Время крупно, под названием — фото ответственных.
- * Сейчас — жёлтая, прошло — зелёная с ✓, впереди — белая.
+ * Строка программы как билет: красное начало слева, зелёный конец справа, одного размера,
+ * под ними название и фото ответственных. Сейчас — сочно-зелёная, прошло — бледная с ✓.
  */
-export function EventRow({ e, i = 0, showMine = true }: { e: Ev; i?: number; showMine?: boolean }) {
-  const { now, open, changed, T, me } = useApp();
+export function EventRow({ e, i = 0, showMine = true, showDate = false, exclude }: {
+  e: Ev;
+  i?: number;
+  showMine?: boolean;
+  /** Дата над временем — для списков из разных дней. */
+  showDate?: boolean;
+  /** Чьё фото не показывать (в карточке самого человека). */
+  exclude?: string;
+}) {
+  const { now, open, changed, T, me, lang } = useApp();
   const live = isLive(e, now);
   const done = isDone(e, now);
   const ch = changed.get(e.id);
@@ -20,27 +28,18 @@ export function EventRow({ e, i = 0, showMine = true }: { e: Ev; i?: number; sho
   const cls = ['ev', live && 'is-now', done && 'is-done', e.cancelled && 'is-cancelled'].filter(Boolean).join(' ');
   return (
     <li className={cls} style={{ '--i': Math.min(i, 14) } as CSSProperties} {...clickable(() => open({ type: 'event', id: e.id }))}>
-      <span className="ev-time num">
-        <span className="ev-start">{e.start}</span>
-        <span className="ev-end">{hm(e.e)}</span>
-      </span>
-      <span className="ev-body">
-        {live && (
-          <span className="ev-state">
-            <span className="pulse" aria-hidden />
-            {T.nowLive}, {T.untilT(`${hm(e.e)}`)}
-          </span>
-        )}
-        <span className="ev-title">{e.title}</span>
-        {live && <Bar value={progressOf(e, now)} live />}
-        <Stories ids={e.duties.map((d) => d.personId)} size={58} state={live ? 'now' : done ? 'done' : 'next'} />
-        {ch && !e.cancelled && <span className="ev-note warning">{T.changed}</span>}
-        {e.cancelled && <span className="ev-note danger">{T.cancelled}</span>}
-      </span>
-      <span className="ev-side">
-        {done && <span className="ev-done" aria-label={T.done}>✓</span>}
-        {mineRow && !done && <span className="ev-mine">{T.mine}</span>}
-      </span>
+      {showDate && <span className="ev-date">{fmtDay(e.s, lang)}</span>}
+      <TimeSpan e={e} mid={mineRow ? T.mine : null} />
+      {live && (
+        <span className="ev-state">
+          <span className="pulse" aria-hidden />
+          {T.nowLive}{mineRow ? ` · ${T.mine}` : ''}
+        </span>
+      )}
+      <span className="ev-title">{e.title}</span>
+      {ch && !e.cancelled && <span className="ev-note warning">{T.changed}</span>}
+      {e.cancelled && <span className="ev-note danger">{T.cancelled}</span>}
+      <Stories ids={e.duties.map((d) => d.personId).filter((id) => id !== exclude)} size={58} state={live ? 'now' : done ? 'done' : 'next'} />
     </li>
   );
 }
@@ -96,18 +95,10 @@ export function MyTask() {
         {live ? T.endsIn : T.startsIn}
       </span>
       <Countdown ms={left} className="mytask-digits" />
-      {live && (
-        <>
-          <Bar value={progressOf(ev, now)} live />
-          <span className="mytask-left">{relLeft(ev.e - now, lang)}</span>
-        </>
-      )}
+      {live && <span className="mytask-left">{relLeft(ev.e - now, lang)}</span>}
       <div className="mytask-ev" {...clickable(() => open({ type: 'event', id: ev.id }))}>
-        <span className="mytask-time num">
-          {ev.start}
-          <span className="mytask-time-end">–{hm(ev.e)}</span>
-        </span>
         {!today && <span className="mytask-day">{fmtDate(ev.s, lang)}</span>}
+        <TimeSpan e={ev} size="l" />
         <span className="mytask-title">{ev.title}</span>
         <VenueLine e={ev} />
         <Stories ids={team} size={72} state={live ? 'now' : 'next'} />

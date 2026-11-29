@@ -25,13 +25,15 @@ const simParam = new URLSearchParams(location.search).get('now');
 const simBase = simParam ? parseLocal(simParam) : null;
 const simOffset = simBase != null ? simBase - Date.now() : 0;
 
-function routeFromHash(): { tab: Tab; user?: string; secret?: string } {
+/** Без вкладки в адресе человек сразу попадает в «Менинг вазифаларим» (auto). */
+function routeFromHash(): { tab: Tab; user?: string; secret?: string; auto?: boolean } {
   const h = location.hash.replace(/^#\/?/, '');
   const [a, b] = h.split('/');
-  if (a === 'u' && b) return { tab: 'now', user: decodeURIComponent(b) };
+  if (a === 'u' && b) return { tab: 'mine', user: decodeURIComponent(b) };
   if (a === 'shtab' && b) return { tab: 'shtab', secret: decodeURIComponent(b) };
   if (a === 'me') return { tab: 'mine' };
-  return { tab: (TABS as string[]).includes(a) ? (a as Tab) : 'now' };
+  if ((TABS as string[]).includes(a)) return { tab: a as Tab };
+  return { tab: loadSessionSync()?.me ? 'mine' : 'now', auto: true };
 }
 
 const defaultLang = (): Lang => (navigator.language?.toLowerCase().startsWith('ru') ? 'ru' : 'uz');
@@ -232,6 +234,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setSession(s);
           saveSession(s);
           raw = keyRef.current = b64d(s.key);
+          if (s.me && initialRoute.current.auto) setTab('mine');
         }
       }
       const route = initialRoute.current;
@@ -245,7 +248,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
         history.replaceState(null, '', `${location.pathname}${location.search}#/shtab`);
       }
-      if (first && route.user) history.replaceState(null, '', `${location.pathname}${location.search}#/now`);
+      if (first && route.user) history.replaceState(null, '', `${location.pathname}${location.search}#/mine`);
       if (raw && (await openWithKey(v, raw))) return;
       if (raw) {
         keyRef.current = null;
@@ -294,6 +297,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveSession(s);
       setSession(s);
       setPreselect(null);
+      // После входа человек сразу видит свои задачи, админ — «Ҳозир».
+      const first: Tab = isAdmin ? 'now' : 'mine';
+      history.replaceState(null, '', `${location.pathname}${location.search}#/${first}`);
+      setTab(first);
       return openWithKey(vault, raw);
     },
     [vault, session, openWithKey],

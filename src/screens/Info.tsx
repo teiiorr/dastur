@@ -3,7 +3,7 @@ import { useApp } from '../state.tsx';
 import { abs } from '../lib/time.ts';
 import { fmtDate } from '../lib/i18n.ts';
 import { departureOf } from '../lib/engine.ts';
-import { clickable } from '../ui/bits.tsx';
+import { clickable, Credit } from '../ui/bits.tsx';
 import bkrmWhite from '../assets/img/logo-bkrm-h-white.png';
 import bkrmBlue from '../assets/img/logo-bkrm-h-blue.png';
 import uzbekfilm from '../assets/img/logo-uzbekfilm.png';
@@ -24,7 +24,7 @@ export function Info() {
               const arr = abs(g.arrival.date, g.arrival.time);
               const dep = departureOf(evs, g);
               return (
-                <li key={g.id} className="row-li" {...(dep ? clickable(() => open({ type: 'event', id: dep.id })) : {})}>
+                <li key={g.id} className="row-li center" {...(dep ? clickable(() => open({ type: 'event', id: dep.id })) : {})}>
                   <span className="grow">
                     <span className="row-name">{g.name}</span>
                     <span className="row-sub num">{arr <= now ? '✓ ' : ''}{T.arrival}: {fmtDate(arr, lang)} {g.arrival.time}</span>
@@ -58,6 +58,7 @@ export function Info() {
           <img src={theme === 'dark' ? bkrmWhite : bkrmBlue} alt="Болалар контентини ривожлантириш маркази" className="org-logo" />
         </div>
       </section>
+      <Credit />
     </div>
   );
 }

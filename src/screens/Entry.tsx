@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import { useApp } from '../state.tsx';
 import { Header } from '../ui/chrome.tsx';
+import { Credit } from '../ui/bits.tsx';
 import { normName } from '../lib/engine.ts';
 import { ADMIN_ID } from '../config.ts';
 
@@ -110,7 +111,10 @@ export function Entry() {
     <>
       <Header right={langSwitch} />
       <main className="ig-main entry">
-        <div className="content screen">{body}</div>
+        <div className="content screen">
+          {body}
+          <Credit />
+        </div>
       </main>
     </>
   );

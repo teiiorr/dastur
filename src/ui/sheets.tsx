@@ -2,11 +2,12 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useApp } from '../state.tsx';
 import type { Ev, Kind, Lane, RawEvent } from '../lib/types.ts';
 import { fmtDay, guestLabel, KIND, relIn, relLeft } from '../lib/i18n.ts';
-import { isDone, isLive, mine, progressOf } from '../lib/engine.ts';
-import { abs, dayKey, hm } from '../lib/time.ts';
+import { isDone, isLive, mine } from '../lib/engine.ts';
+import { abs, dayKey } from '../lib/time.ts';
 import { copyText, download, shareText, telHref, tgHref, yandexHref } from '../lib/links.ts';
 import { buildIcs } from '../lib/ics.ts';
-import { Avatar, Bar, Kv, Stories, timeRange } from './bits.tsx';
+import { Avatar, Kv, Stories, TimeSpan, timeRange } from './bits.tsx';
+import { EventRow } from './blocks.tsx';
 import { PhotoUpload } from './PhotoUpload.tsx';
 
 export function Sheet({ children, label }: { children: ReactNode; label: string }) {
@@ -111,8 +112,8 @@ function EventSheet({ id }: { id: string }) {
       <span className="sheet-kind">{KIND[lang][e.kind]}</span>
       <h2 className="sheet-title">{e.title}</h2>
       <div className="sheet-time">
-        <span className="sheet-time-big num">{timeRange(e)}</span>
         <span className="muted">{fmtDay(e.s, lang)}</span>
+        <TimeSpan e={e} size="xl" />
         {e.cancelled ? (
           <span className="danger">{T.cancelled}</span>
         ) : done ? (
@@ -120,7 +121,6 @@ function EventSheet({ id }: { id: string }) {
         ) : (
           <span className={live ? 'tint' : 'muted'}>{live ? `${T.nowLive}, ${relLeft(e.e - now, lang)}` : relIn(e.s - now, lang)}</span>
         )}
-        {live && <Bar value={progressOf(e, now)} live />}
         {ch && <span className="warning">{T.changed}{ch.wasStart && ch.wasStart !== e.start ? `: ${ch.wasStart} → ${e.start}` : ''}</span>}
       </div>
       <Kv k={T.guest}>{guestLabel(e.lanes, lang, app.guestNames)}</Kv>
@@ -300,14 +300,11 @@ function PersonSheet({ id }: { id: string }) {
       )}
       {upcoming.length > 0 && (
         <Kv k={T.tasksOf}>
-          <ul className="ig-rows compact">
-            {upcoming.map((e) => (
-              <li key={e.id} role="button" tabIndex={0} onClick={() => open({ type: 'event', id: e.id })}>
-                <span className="ev-time num">{hm(e.s)}</span>
-                <span className="grow">{e.title}<br /><span className="faint small">{fmtDay(e.s, lang)}</span></span>
-              </li>
-            ))}
-          </ul>
+          <div className="ig-card list-card sheet-list" data-variant="solid">
+            <ul className="ig-rows ev-list">
+              {upcoming.map((e, i) => <EventRow key={e.id} e={e} i={i} showDate showMine={false} exclude={id} />)}
+            </ul>
+          </div>
         </Kv>
       )}
     </Sheet>
@@ -326,14 +323,11 @@ function VenueSheet({ id }: { id: string }) {
       {!v.noMap && <a className="ig-button wide" data-variant="primary" data-size="l" href={yandexHref(v)} target="_blank" rel="noreferrer">{T.openMap}</a>}
       {next.length > 0 && (
         <Kv k={T.nextHere}>
-          <ul className="ig-rows compact">
-            {next.map((e) => (
-              <li key={e.id} role="button" tabIndex={0} onClick={() => open({ type: 'event', id: e.id })}>
-                <span className="ev-time num">{hm(e.s)}</span>
-                <span className="grow">{e.title}<br /><span className="faint small">{fmtDay(e.s, lang)}</span></span>
-              </li>
-            ))}
-          </ul>
+          <div className="ig-card list-card sheet-list" data-variant="solid">
+            <ul className="ig-rows ev-list">
+              {next.map((e, i) => <EventRow key={e.id} e={e} i={i} showDate />)}
+            </ul>
+          </div>
         </Kv>
       )}
     </Sheet>
@@ -380,6 +374,7 @@ function ChangesSheet() {
                 <br />
                 <span className="warning small">{c.kind === 'added' ? T.added : c.kind === 'removed' ? T.removed : `${T.changed}${c.wasStart && e && c.wasStart !== e.start ? `: ${c.wasStart} → ${e.start}` : ''}`}</span>
                 {e && <span className="faint small">, {fmtDay(e.s, lang)}</span>}
+                {e && <Stories ids={e.duties.map((d) => d.personId)} size={44} />}
               </span>
             </li>
           );

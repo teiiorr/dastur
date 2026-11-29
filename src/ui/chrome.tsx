@@ -2,14 +2,19 @@ import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { useApp, type Tab } from '../state.tsx';
 import { hm, parts, pad2 } from '../lib/time.ts';
 import logo from '../assets/img/tiger.png';
+import bkrmBlue from '../assets/img/logo-bkrm-h-blue.png';
+import bkrmWhite from '../assets/img/logo-bkrm-h-white.png';
 
-/** Шапка: знак и название слева, кнопка меню справа. */
+/** Шапка: знаки «Ўзбекфильм» и БКРМ, название (на широком экране), кнопка меню справа. */
 export function Header({ right }: { right?: ReactNode }) {
-  const { open, T, status } = useApp();
+  const { open, T, status, theme } = useApp();
   return (
     <header className="ig-header">
       <div className="ig-header-inner">
-        <img className="brand-mark" src={logo} alt="" />
+        <span className="brand-logos">
+          <img className="brand-mark" src={logo} alt="«Ўзбекфильм»" />
+          <img className="brand-bkrm" src={theme === 'dark' ? bkrmWhite : bkrmBlue} alt="Болалар контентини ривожлантириш маркази" />
+        </span>
         <b className="brand">Ташриф</b>
         <div className="hdr-right">
           {right}
@@ -24,16 +29,12 @@ export function Header({ right }: { right?: ReactNode }) {
 
 type TabDef = { id: Tab; label: 'tabNow' | 'tabMine' | 'tabProgram' | 'tabContacts' | 'tabInfo' | 'tabShtab' };
 
-/** У человека — «Менинг вазифаларим», у админа на этом месте — «Штаб». */
+/** У человека первая вкладка — «Менинг вазифаларим», у админа вместо неё — «Штаб» после «Ҳозир». */
 function useTabs(): TabDef[] {
   const { me, staff } = useApp();
-  const second: TabDef = me ? { id: 'mine', label: 'tabMine' } : staff ? { id: 'shtab', label: 'tabShtab' } : { id: 'mine', label: 'tabMine' };
-  return [
-    { id: 'now', label: 'tabNow' },
-    second,
-    { id: 'program', label: 'tabProgram' },
-    { id: 'info', label: 'tabInfo' },
-  ];
+  const rest: TabDef[] = [{ id: 'program', label: 'tabProgram' }, { id: 'info', label: 'tabInfo' }];
+  if (me) return [{ id: 'mine', label: 'tabMine' }, { id: 'now', label: 'tabNow' }, ...rest];
+  return [{ id: 'now', label: 'tabNow' }, staff ? { id: 'shtab', label: 'tabShtab' } : { id: 'mine', label: 'tabMine' }, ...rest];
 }
 
 function TabLink({ t }: { t: TabDef }) {

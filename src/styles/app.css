@@ -306,11 +306,6 @@ p {
   font: 800 22px/1.3 var(--font-ui);
 }
 
-.mytask-time {
-  font: 800 20px/1.3 var(--font-ui);
-  color: var(--ink-2);
-}
-
 .mytask-done {
   font: 800 20px/1.35 var(--font-ui);
   color: var(--success);
@@ -365,10 +360,6 @@ p {
   font: 800 20px/1.3 var(--font-ui);
 }
 
-.g-until {
-  font: 800 18px/1.2 var(--font-ui);
-}
-
 .g-next-title {
   font: 800 18px/1.3 var(--font-ui);
   color: var(--ink-2);
@@ -397,13 +388,6 @@ p {
   padding-block: 18px;
 }
 
-.ev-time {
-  flex: none;
-  width: 68px;
-  font: 800 20px/1.3 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-}
-
 .ev-body {
   display: flex;
   flex-direction: column;
@@ -423,18 +407,6 @@ p {
 .ev-title {
   font: 800 18px/1.35 var(--font-ui);
   text-wrap: pretty;
-}
-
-.ev-live {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 4px;
-}
-
-.ev-until {
-  font: 800 16px/1.2 var(--font-ui);
-  color: var(--tint);
 }
 
 .ev-note {
@@ -459,15 +431,6 @@ p {
     margin-inline: -24px;
     padding-inline: 24px;
   }
-}
-
-.ev-list > li.is-now .ev-time {
-  color: var(--tint);
-}
-
-.ev-list > li.is-done .ev-time,
-.ev-list > li.is-done .ev-title {
-  color: var(--ink-3);
 }
 
 .ev-list > li.is-cancelled .ev-title {
@@ -699,10 +662,6 @@ p {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.sheet-time-big {
-  font: 800 28px/1.15 var(--font-ui);
 }
 
 .sheet-close {
@@ -1183,60 +1142,52 @@ details.more[open] > .kv {
 }
 
 /* =====================================================================
-   Сейчас — жёлтым, прошло — зелёным, время — крупно, фото людей.
+   Сейчас — сочно-зелёным, прошло — бледно-зелёным, время — крупно, фото людей.
    ===================================================================== */
+/* Сейчас — сочно-зелёным, прошло — бледно-зелёным и спокойным. */
 :root {
-  --now-bg: #fff3c4;
-  --now-ink: #7a5200;
-  --now-bar: #e7a400;
-  --done-bg: #e8f6ee;
+  --now-bg: #d6f5e1;
+  --now-ink: #0b6b3a;
+  --now-bar: #16a34a;
+  --done-bg: #f3f9f5;
   --done-ink: #157347;
   --done-bar: #1f9d55;
 }
 
 :root[data-theme='dark'] {
-  --now-bg: #3a3000;
-  --now-ink: #ffd34d;
-  --now-bar: #f2b705;
-  --done-bg: #0f2a1d;
+  --now-bg: #0e3b25;
+  --now-ink: #86efac;
+  --now-bar: #22c55e;
+  --done-bg: #0c1a13;
   --done-ink: #4ade80;
-  --done-bar: #22c55e;
+  --done-bar: #1f9d55;
 }
 
-/* Строка программы: время крупнее названия. */
+/* Строка программы как билет: сверху «начало — линия — конец», под ним название и фото. */
 .ev-list > li.ev {
   --row-bg: var(--surface);
-  gap: 14px;
-  padding-block: 16px;
-}
-
-.ev-time {
-  display: flex;
   flex-direction: column;
-  width: 84px;
+  align-items: stretch;
+  gap: 10px;
+  padding-block: 18px;
 }
 
-.ev-start {
-  font: 800 28px/1 var(--font-ui);
-  letter-spacing: -0.01em;
-}
-
-.ev-end {
-  margin-top: 6px;
-  font: 800 16px/1.2 var(--font-ui);
+.ev-date {
+  font: 800 14px/1.2 var(--font-ui);
+  letter-spacing: 0.05em;
   color: var(--ink-3);
 }
 
 .ev-title {
-  font: 800 18px/1.35 var(--font-ui);
+  font: 800 19px/1.3 var(--font-ui);
 }
 
-.ev-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  flex: none;
+.ev-list > li.ev .ev-state {
+  margin-bottom: -4px;
+}
+
+.ev-list > li.ev .stories {
+  margin-top: 0;
 }
 
 .ev-done {
@@ -1244,13 +1195,7 @@ details.more[open] > .kv {
   color: var(--done-ink);
 }
 
-.ev-mine {
-  font: 800 13px/1.2 var(--font-ui);
-  letter-spacing: 0.05em;
-  color: var(--tint);
-}
-
-/* Сейчас — жёлтая строка. */
+/* Сейчас — зелёная строка. */
 .ev-list > li.is-now {
   --row-bg: var(--now-bg);
   --pulse: var(--now-bar);
@@ -1259,7 +1204,6 @@ details.more[open] > .kv {
   background: var(--now-bg);
 }
 
-.ev-list > li.is-now .ev-start,
 .ev-list > li.is-now .ev-state {
   color: var(--now-ink);
 }
@@ -1276,11 +1220,6 @@ details.more[open] > .kv {
   background: var(--done-bg);
 }
 
-.ev-list > li.is-done .ev-start {
-  color: var(--done-ink);
-}
-
-.ev-list > li.is-done .ev-end,
 .ev-list > li.is-done .ev-title {
   color: var(--ink-2);
 }
@@ -1420,16 +1359,7 @@ details.more[open] > .kv {
   margin-right: 2px;
 }
 
-/* «Ваша задача»: время крупно, сейчас — жёлтым. */
-.mytask-time {
-  font: 800 34px/1 var(--font-ui);
-}
-
-.mytask-time-end {
-  font-size: 22px;
-  color: var(--ink-3);
-}
-
+/* «Ваша задача»: сейчас — зелёным. */
 .mytask-day {
   font: 800 16px/1.2 var(--font-ui);
   color: var(--ink-2);
@@ -1455,7 +1385,7 @@ details.more[open] > .kv {
   background: var(--now-bar);
 }
 
-/* Гость: «сейчас» — жёлтая плашка-строка. */
+/* Гость: «сейчас» — зелёная строка. */
 .g-now {
   --pulse: var(--now-bar);
   margin-inline: -6px;
@@ -1518,7 +1448,6 @@ details.more[open] > .kv {
 }
 
 .hero.is-live .hero-next-label,
-.hero.is-live .hero-next-time,
 .hero.is-live .hero-next-when {
   color: var(--now-ink);
 }
@@ -1532,16 +1461,6 @@ details.more[open] > .kv {
   align-items: center;
   font: 800 15px/1.2 var(--font-ui);
   letter-spacing: 0.05em;
-  color: var(--ink-3);
-}
-
-.hero-next-time {
-  font: 800 42px/1 var(--font-ui);
-  letter-spacing: -0.01em;
-}
-
-.hero-next-end {
-  font-size: 24px;
   color: var(--ink-3);
 }
 
@@ -1610,21 +1529,65 @@ details.more[open] > .kv {
   isolation: isolate;
 }
 
-.story-ring::before {
+/*
+ * Кольцо — живое золото: металл медленно вращается, по кругу бежит яркий блик.
+ * Сейчас — быстрее и с мягким золотым свечением; прошло — спокойное зелёное.
+ * Соседние кольца сдвинуты по фазе (--k), блики идут волной.
+ */
+.story-ring::before,
+.story-ring::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: 50%;
-  background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
+}
+
+.story-ring::before {
+  background: conic-gradient(
+    #8c6419, #d4a537 10%, #fbe7a1 20%, #fffaf0 25%, #e9c25a 32%, #a9781c 45%,
+    #d9ae44 58%, #fde9a8 68%, #fffdf5 72%, #e5b94e 80%, #9a6e17 92%, #8c6419
+  );
+  animation: spin 9s linear infinite;
+  animation-delay: calc(var(--k, 0) * -1.3s);
+}
+
+.story-ring::after {
+  background: conic-gradient(transparent 0 70%, rgb(255 255 255 / 0.95) 81%, transparent 90%);
+  mix-blend-mode: screen;
+  animation: spin 3.2s cubic-bezier(0.6, 0.1, 0.4, 0.9) infinite;
+  animation-delay: calc(var(--k, 0) * -0.45s);
+}
+
+.story[data-state='now'] .story-ring {
+  animation: gold-glow 2s ease-in-out infinite;
 }
 
 .story[data-state='now'] .story-ring::before {
-  animation: spin 2.6s linear infinite;
+  animation-duration: 2.8s;
+}
+
+.story[data-state='now'] .story-ring::after {
+  animation-duration: 1.5s;
 }
 
 .story[data-state='done'] .story-ring::before {
   background: var(--done-bar);
+  animation: none;
+}
+
+.story[data-state='done'] .story-ring::after {
+  display: none;
+}
+
+@keyframes gold-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(236 186 64 / 0);
+  }
+  50% {
+    box-shadow: 0 0 18px 3px rgb(236 186 64 / 0.6);
+  }
 }
 
 .story-ring > .av {
@@ -1649,4 +1612,290 @@ details.more[open] > .kv {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* =====================================================================
+   Время как в билете: красное начало слева, зелёный конец справа,
+   одного размера; линия между ними прорисовывается слева направо.
+   ===================================================================== */
+:root {
+  --start-ink: #d1242f;
+  --end-ink: #15803d;
+}
+
+:root[data-theme='dark'] {
+  --start-ink: #ff7b72;
+  --end-ink: #4ade80;
+}
+
+.tspan {
+  --t: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tspan[data-size='l'] {
+  --t: 34px;
+  gap: 12px;
+}
+
+.tspan[data-size='xl'] {
+  --t: 40px;
+  gap: 14px;
+}
+
+.tspan-start,
+.tspan-end {
+  flex: none;
+  font: 800 var(--t) / 1 var(--font-ui);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tspan-start {
+  color: var(--start-ink);
+}
+
+.tspan-end {
+  color: var(--end-ink);
+  animation: fade 500ms var(--ease-pro) both;
+  animation-delay: calc(620ms + var(--i, 0) * 38ms);
+}
+
+.tspan-track {
+  flex: 1;
+  min-width: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Линия — путь от красного начала к зелёному концу. */
+.tspan-track::before,
+.tspan-track::after {
+  content: '';
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  transform-origin: left center;
+  animation: grow 520ms var(--ease-pro) both;
+  animation-delay: calc(240ms + var(--i, 0) * 38ms);
+}
+
+.tspan-track::before {
+  background: var(--track, linear-gradient(90deg, color-mix(in oklab, var(--start-ink) 60%, transparent), color-mix(in oklab, var(--ink) 14%, transparent)));
+}
+
+.tspan-track::after {
+  background: var(--track, linear-gradient(90deg, color-mix(in oklab, var(--ink) 14%, transparent), color-mix(in oklab, var(--end-ink) 60%, transparent)));
+  animation-delay: calc(440ms + var(--i, 0) * 38ms);
+}
+
+.tspan-track:empty {
+  gap: 0;
+}
+
+.tspan-track:empty::before {
+  border-radius: 3px 0 0 3px;
+}
+
+.tspan-track:empty::after {
+  border-radius: 0 3px 3px 0;
+}
+
+.tspan-track:has(.bar)::before,
+.tspan-track:has(.bar)::after {
+  display: none;
+}
+
+.tspan-track .bar {
+  flex: 1;
+  height: 8px;
+}
+
+.tspan-mid {
+  flex: none;
+  font: 800 13px/1 var(--font-ui);
+  letter-spacing: 0.06em;
+  color: var(--tint);
+  animation: fade 400ms var(--ease-pro) both;
+  animation-delay: calc(440ms + var(--i, 0) * 38ms);
+}
+
+.tspan[data-state='now'] .bar > i {
+  background: var(--now-bar);
+}
+
+.tspan[data-state='done'] {
+  --track: var(--done-bar);
+}
+
+.tspan[data-state='done'] .tspan-mid {
+  font-size: calc(var(--t) * 0.8);
+  color: var(--done-ink);
+}
+
+.tspan[data-state='cancelled'] .tspan-start,
+.tspan[data-state='cancelled'] .tspan-end {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+/* Списки задач внутри карточек человека и места. */
+.sheet-list {
+  padding: 0 18px;
+}
+
+.sheet-list .ev-list > li.is-now,
+.sheet-list .ev-list > li.is-done {
+  margin-inline: -18px;
+  padding-inline: 18px;
+}
+
+/* =====================================================================
+   Шапка: два знака — «Ўзбекфильм» и БКРМ с подписью; название — на широком экране.
+   ===================================================================== */
+.brand-logos {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  animation: fade 700ms var(--ease-pro) both;
+}
+
+.brand-logos .brand-mark {
+  height: 34px;
+}
+
+.brand-bkrm {
+  height: 40px;
+  width: auto;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.ig-header-inner .brand {
+  display: none;
+}
+
+@media (min-width: 560px) {
+  .ig-header-inner .brand {
+    display: inline;
+  }
+}
+
+/* =====================================================================
+   Подпись автора: имя — переливающимся золотом, как кольца.
+   ===================================================================== */
+.credit {
+  margin: 36px 0 12px;
+  text-align: center;
+  font: 700 12px/1.4 var(--font-ui);
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+
+.credit a {
+  font: 800 15px/1 var(--font-ui);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-decoration: none;
+  background: linear-gradient(100deg, #9a6e17 20%, #f3d36b 38%, #fffaf0 50%, #e5b94e 62%, #9a6e17 80%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-text 3.6s linear infinite;
+}
+
+@keyframes gold-text {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+/* =====================================================================
+   Всё, что стоит одно, — по центру: заголовки, часы, отсчёт, названия, фото.
+   Линия времени остаётся во всю ширину: начало слева, конец справа.
+   ===================================================================== */
+.page-title,
+.section-title:not(.day-title),
+details.more > summary,
+.sheet-title,
+.big-text,
+.notice,
+.mytask-done,
+.g-free,
+.guest-title,
+.name-row,
+.kv,
+.ev-list > li.ev {
+  text-align: center;
+}
+
+/* Ряд фото: по центру; если не помещается — листается от начала. */
+.stories > .story:first-child {
+  margin-left: auto;
+}
+
+.stories > .story:last-child {
+  margin-right: auto;
+}
+
+.faces {
+  justify-content: center;
+}
+
+.ev-list > li.ev .ev-state,
+.sheet-kind {
+  align-self: center;
+}
+
+/* Главная: часы, дата и следующее задание. */
+.hero,
+.hero-next,
+.mytask,
+.mytask-ev,
+.g-now,
+.g-next,
+.sheet-time {
+  align-items: center;
+  text-align: center;
+}
+
+.hero-next,
+.hero-go,
+.mytask > .mytask-ev,
+.mytask > .ig-button.wide,
+.hero-next > .tspan,
+.mytask-ev > .tspan,
+.g-now > .tspan,
+.g-next > .tspan,
+.sheet-time > .tspan {
+  align-self: stretch;
+}
+
+.hero-go {
+  text-align: center;
+}
+
+.venue-line {
+  align-self: center;
+  text-align: center;
+}
+
+/* «Менинг вазифаларим»: фото и имя столбиком по центру. */
+.me-head {
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.actions,
+.orgs {
+  justify-content: center;
 }
