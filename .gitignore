@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-dist
+.vercel
+.DS_Store
+*.log
+
+# Открытые данные программы и ключи — только на этом компьютере.
+# В репозиторий и на сайт попадает лишь зашифрованный public/data/vault.json.
+data-src/
+
+.claude/
