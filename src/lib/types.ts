@@ -108,6 +108,8 @@ export interface Overrides {
   at: number;
   patch: Record<string, Partial<RawEvent>>;
   added: RawEvent[];
+  /** Фото людей: id → адрес в Vercel Blob. */
+  photos?: Record<string, string>;
 }
 
 export interface VaultPayload { program: Program; contacts: Contacts }

@@ -4,7 +4,7 @@ import type { ContactEntry } from '../lib/types.ts';
 import { hm } from '../lib/time.ts';
 import { myTask, normName } from '../lib/engine.ts';
 import { telHref } from '../lib/links.ts';
-import { clickable } from '../ui/bits.tsx';
+import { Avatar, clickable } from '../ui/bits.tsx';
 
 function Call({ c }: { c: ContactEntry }) {
   const { T } = useApp();
@@ -33,6 +33,7 @@ export function Contacts() {
               const task = myTask(evs, p.id, now);
               return (
                 <li key={p.id} className="row-li" style={{ '--i': Math.min(i, 14) } as CSSProperties} {...clickable(() => open({ type: 'person', id: p.id }))}>
+                  <Avatar id={p.id} size={56} />
                   <span className="grow">
                     <span className="row-name">{p.name}</span>
                     {task && <span className={`row-sub num${task.live ? ' tint' : ''}`}>{task.live ? T.nowLive : hm(task.ev.s)}</span>}

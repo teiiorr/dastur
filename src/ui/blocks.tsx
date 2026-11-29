@@ -2,34 +2,45 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useApp } from '../state.tsx';
 import type { Ev } from '../lib/types.ts';
 import { dayKey, hm, MIN } from '../lib/time.ts';
-import { fmtDate } from '../lib/i18n.ts';
-import { isDone, isLive, myTask, progressOf } from '../lib/engine.ts';
+import { fmtDate, relLeft } from '../lib/i18n.ts';
+import { isDone, isLive, isMine, myTask, progressOf } from '../lib/engine.ts';
 import { yandexHref } from '../lib/links.ts';
-import { Bar, clickable, Countdown, VenueLine } from './bits.tsx';
+import { Bar, clickable, Countdown, Faces, VenueLine } from './bits.tsx';
 
-/** Строка программы: время и название. Прошло — ✓, сейчас — синим с полосой. */
-export function EventRow({ e, i = 0 }: { e: Ev; i?: number }) {
-  const { now, open, changed, T } = useApp();
+/**
+ * Строка программы. Время крупно, под названием — фото ответственных.
+ * Сейчас — жёлтая, прошло — зелёная с ✓, впереди — белая.
+ */
+export function EventRow({ e, i = 0, showMine = true }: { e: Ev; i?: number; showMine?: boolean }) {
+  const { now, open, changed, T, me } = useApp();
   const live = isLive(e, now);
   const done = isDone(e, now);
   const ch = changed.get(e.id);
+  const mineRow = showMine && !!me && isMine(e, me);
   const cls = ['ev', live && 'is-now', done && 'is-done', e.cancelled && 'is-cancelled'].filter(Boolean).join(' ');
   return (
     <li className={cls} style={{ '--i': Math.min(i, 14) } as CSSProperties} {...clickable(() => open({ type: 'event', id: e.id }))}>
-      <span className="ev-time num">{e.start}</span>
+      <span className="ev-time num">
+        <span className="ev-start">{e.start}</span>
+        <span className="ev-end">{e.estEnd ? '~' : ''}{hm(e.e)}</span>
+      </span>
       <span className="ev-body">
-        {live && <span className="ev-state"><span className="pulse" aria-hidden />{T.nowLive}</span>}
-        <span className="ev-title">{e.title}</span>
         {live && (
-          <span className="ev-live">
-            <Bar value={progressOf(e, now)} live />
-            <span className="ev-until num">{T.untilT(`${e.estEnd ? '~' : ''}${hm(e.e)}`)}</span>
+          <span className="ev-state">
+            <span className="pulse" aria-hidden />
+            {T.nowLive}, {T.untilT(`${e.estEnd ? '~' : ''}${hm(e.e)}`)}
           </span>
         )}
+        <span className="ev-title">{e.title}</span>
+        {live && <Bar value={progressOf(e, now)} live />}
+        <Faces ids={e.duties.map((d) => d.personId)} />
         {ch && !e.cancelled && <span className="ev-note warning">{T.changed}</span>}
         {e.cancelled && <span className="ev-note danger">{T.cancelled}</span>}
       </span>
-      {done && <span className="ev-done" aria-label={T.done}>✓</span>}
+      <span className="ev-side">
+        {done && <span className="ev-done" aria-label={T.done}>✓</span>}
+        {mineRow && !done && <span className="ev-mine">{T.mine}</span>}
+      </span>
     </li>
   );
 }
@@ -58,7 +69,7 @@ export function CountUp({ value }: { value: number }) {
   return <>{shown}</>;
 }
 
-/** «Ваша задача»: через сколько, что, во сколько, куда ехать. */
+/** «Ваша задача»: через сколько, что, во сколько, с кем, куда ехать. */
 export function MyTask() {
   const { evs, now, me, T, lang, open, venue } = useApp();
   if (!me) return null;
@@ -66,8 +77,8 @@ export function MyTask() {
   if (!task) {
     return (
       <section className="ig-glass ig-card mytask appear">
-        <span className="mytask-label">{T.yourTask}</span>
-        <p className="mytask-done">{T.allDone}</p>
+        <h2 className="mytask-head">{T.yourTask}</h2>
+        <p className="mytask-done">✓ {T.allDone}</p>
       </section>
     );
   }
@@ -76,22 +87,30 @@ export function MyTask() {
   const state = live ? 'live' : left <= 5 * MIN ? 'urgent' : left <= 30 * MIN ? 'prep' : 'normal';
   const today = dayKey(ev.s) === dayKey(now);
   const v = venue(ev.venueId);
+  const team = ev.duties.map((d) => d.personId).filter((id) => id !== me);
   return (
     <section className="ig-glass ig-card mytask appear" data-state={state} style={{ '--i': 1 } as CSSProperties}>
-      <h2 className="mytask-head">{T.yourTask}</h2>
+      <h2 className="mytask-head">{live ? T.yourTaskNow : T.yourTask}</h2>
       <span className="mytask-label">
         {live && <span className="pulse" aria-hidden />}
         {live ? T.endsIn : T.startsIn}
       </span>
       <Countdown ms={left} className="mytask-digits" />
-      {live && <Bar value={progressOf(ev, now)} live />}
+      {live && (
+        <>
+          <Bar value={progressOf(ev, now)} live />
+          <span className="mytask-left">{relLeft(ev.e - now, lang)}</span>
+        </>
+      )}
       <div className="mytask-ev" {...clickable(() => open({ type: 'event', id: ev.id }))}>
-        <span className="mytask-title">{ev.title}</span>
         <span className="mytask-time num">
-          {ev.start}–{ev.estEnd ? '~' : ''}{hm(ev.e)}
-          {!today && `, ${fmtDate(ev.s, lang)}`}
+          {ev.start}
+          <span className="mytask-time-end">–{ev.estEnd ? '~' : ''}{hm(ev.e)}</span>
         </span>
+        {!today && <span className="mytask-day">{fmtDate(ev.s, lang)}</span>}
+        <span className="mytask-title">{ev.title}</span>
         <VenueLine e={ev} />
+        <Faces ids={team} size={48} />
       </div>
       {v && !v.noMap && (
         <a className="ig-button wide" data-variant="primary" data-size="l" href={yandexHref(v)} target="_blank" rel="noreferrer">

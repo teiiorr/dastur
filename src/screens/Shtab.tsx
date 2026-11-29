@@ -6,10 +6,11 @@ import { fmtDate } from '../lib/i18n.ts';
 import { onDuty, problems } from '../lib/engine.ts';
 import { codeFor } from '../lib/codes.ts';
 import { copyText, tgShareHref } from '../lib/links.ts';
-import { clickable } from '../ui/bits.tsx';
+import { Avatar, clickable } from '../ui/bits.tsx';
+import { PhotoUpload } from '../ui/PhotoUpload.tsx';
 
 export function Shtab() {
-  const { evs, now, data, T, lang, person, open, say, venue, guestNames } = useApp();
+  const { evs, now, data, T, lang, person, open, say, venue, guestNames, admin } = useApp();
   const program = data!.program;
   const base = `${location.origin}${location.pathname}`;
   const duty = onDuty(evs, now);
@@ -20,6 +21,24 @@ export function Shtab() {
   return (
     <div className="content screen">
       <h1 className="page-title appear">{T.tabShtab}</h1>
+
+      {admin && (
+        <section className="block-section">
+          <h2 className="section-title appear">{T.photos}</h2>
+          <p className="faint small appear">{T.photoHint}</p>
+          <div className="ig-card list-card appear" data-variant="solid">
+            <ul className="ig-rows">
+              {program.people.map((p) => (
+                <li key={p.id} className="row-li">
+                  <Avatar id={p.id} size={56} />
+                  <span className="grow row-name">{p.name}</span>
+                  <PhotoUpload id={p.id} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="block-section">
         <h2 className="section-title appear" style={{ '--i': 1 } as CSSProperties}>{T.onDutyNow}</h2>

@@ -6,7 +6,8 @@ import { isDone, isLive, mine, progressOf } from '../lib/engine.ts';
 import { abs, dayKey, hm } from '../lib/time.ts';
 import { copyText, download, shareText, telHref, tgHref, yandexHref } from '../lib/links.ts';
 import { buildIcs } from '../lib/ics.ts';
-import { Bar, Kv, People, rolesOf, timeRange } from './bits.tsx';
+import { Avatar, Bar, Kv, People, rolesOf, timeRange } from './bits.tsx';
+import { PhotoUpload } from './PhotoUpload.tsx';
 
 export function Sheet({ children, label }: { children: ReactNode; label: string }) {
   const { close, T } = useApp();
@@ -280,8 +281,12 @@ function PersonSheet({ id }: { id: string }) {
   const upcoming = mine(evs, id).filter((e) => e.e > now);
   return (
     <Sheet label={p.name}>
-      <h2 className="sheet-title">{p.name}</h2>
-      {p.title && <p className="muted">{p.title}</p>}
+      <div className="person-hero">
+        <Avatar id={p.id} size={120} />
+        <h2 className="sheet-title center">{p.name}</h2>
+        {p.title && <p className="muted center">{p.title}</p>}
+        {app.admin && <PhotoUpload id={p.id} />}
+      </div>
       {c.phone ? (
         <a className="ig-button wide" data-variant="primary" data-size="l" href={telHref(c.phone)}>{T.call}</a>
       ) : (

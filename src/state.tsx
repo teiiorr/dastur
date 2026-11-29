@@ -8,8 +8,8 @@ import { STRINGS, type Lang } from './lib/i18n.ts';
 import { DAY, parseLocal } from './lib/time.ts';
 import { ADMIN_ID, OVERRIDES_URL } from './config.ts';
 
-export type Tab = 'now' | 'program' | 'contacts' | 'info' | 'shtab';
-const TABS: Tab[] = ['now', 'program', 'contacts', 'info', 'shtab'];
+export type Tab = 'now' | 'mine' | 'program' | 'contacts' | 'info' | 'shtab';
+const TABS: Tab[] = ['now', 'mine', 'program', 'contacts', 'info', 'shtab'];
 
 export type SheetState =
   | { type: 'event'; id: string }
@@ -30,7 +30,7 @@ function routeFromHash(): { tab: Tab; user?: string; secret?: string } {
   const [a, b] = h.split('/');
   if (a === 'u' && b) return { tab: 'now', user: decodeURIComponent(b) };
   if (a === 'shtab' && b) return { tab: 'shtab', secret: decodeURIComponent(b) };
-  if (a === 'me') return { tab: 'now' };
+  if (a === 'me') return { tab: 'mine' };
   return { tab: (TABS as string[]).includes(a) ? (a as Tab) : 'now' };
 }
 
@@ -88,6 +88,8 @@ interface AppCtx {
   reload(): void;
   overrides: Overrides | null;
   editOverrides(fn: (ov: Overrides) => Overrides): Promise<boolean>;
+  photo(id: string): string | undefined;
+  uploadPhoto(id: string, img: Blob): Promise<boolean>;
 }
 
 const Ctx = createContext<AppCtx | null>(null);
@@ -349,6 +351,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [session, ov],
   );
 
+  /** Фото: загрузка в Blob, затем адрес записывается в правки — у всех появляется само. */
+  const uploadPhoto = useCallback(
+    async (id: string, img: Blob) => {
+      const token = session?.token;
+      if (!token) return false;
+      try {
+        const res = await fetch(`api/photo?id=${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: { 'content-type': img.type || 'image/jpeg', 'x-admin-token': token },
+          body: img,
+        });
+        if (!res.ok) return false;
+        const { url } = (await res.json()) as { url: string };
+        return editOverrides((o) => ({ ...o, photos: { ...(o.photos ?? {}), [id]: url } }));
+      } catch {
+        return false;
+      }
+    },
+    [session, editOverrides],
+  );
+
   const evs = useMemo(() => (data ? buildEvents(data.program.events) : []), [data]);
 
   const changed = useMemo(() => {
@@ -428,6 +451,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     reload: () => void load(false),
     overrides: ov,
     editOverrides,
+    photo: (id) => ov?.photos?.[id],
+    uploadPhoto,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

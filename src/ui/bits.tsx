@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useApp } from '../state.tsx';
 import type { Ev } from '../lib/types.ts';
 import { clockText, hm } from '../lib/time.ts';
 import { daysText, ROLE } from '../lib/i18n.ts';
 import { isLive } from '../lib/engine.ts';
+import { initials } from '../lib/codes.ts';
+import { telHref } from '../lib/links.ts';
 
 const DIGITS = '0123456789'.split('').map((n) => <span key={n}>{n}</span>);
 
@@ -65,9 +67,33 @@ export function VenueLine({ e }: { e: Ev }) {
   );
 }
 
-/** Ответственные: имена; нажатие открывает карточку человека со звонком. */
+/** Круглое фото человека; пока фото нет — инициалы. */
+export function Avatar({ id, size = 44 }: { id: string; size?: number }) {
+  const { photo, person } = useApp();
+  const url = photo(id);
+  const name = person(id)?.name ?? '';
+  return (
+    <span className="av" style={{ '--s': `${size}px` } as CSSProperties} aria-hidden>
+      {url ? <img src={url} alt="" loading="lazy" /> : initials(name)}
+    </span>
+  );
+}
+
+/** Фото ответственных у пункта: до 4 кружков, дальше «+N». */
+export function Faces({ ids, size = 40 }: { ids: string[]; size?: number }) {
+  if (!ids.length) return null;
+  const shown = ids.slice(0, 4);
+  return (
+    <span className="faces">
+      {shown.map((id) => <Avatar key={id} id={id} size={size} />)}
+      {ids.length > shown.length && <span className="faces-more">+{ids.length - shown.length}</span>}
+    </span>
+  );
+}
+
+/** Ответственные: фото, имя и кнопка звонка. */
 export function People({ ids, roles, exclude }: { ids: string[]; roles?: Record<string, string | undefined>; exclude?: string | null }) {
-  const { person, open, now, evs, lang } = useApp();
+  const { person, open, now, evs, lang, contact, T } = useApp();
   const list = ids.filter((id) => id !== exclude);
   if (!list.length) return null;
   return (
@@ -77,11 +103,18 @@ export function People({ ids, roles, exclude }: { ids: string[]; roles?: Record<
         if (!p) return null;
         const busy = evs.some((e) => isLive(e, now) && e.duties.some((d) => d.personId === id));
         const role = roles?.[id];
+        const phone = contact(id).phone;
         return (
-          <button type="button" key={id} className={`person-row${busy ? ' is-busy' : ''}`} onClick={(ev) => { ev.stopPropagation(); open({ type: 'person', id }); }}>
-            {p.name}
-            {role && role !== 'masul' && <span className="faint">, {ROLE[lang][role as keyof (typeof ROLE)['uz']]}</span>}
-          </button>
+          <span key={id} className="person-line">
+            <button type="button" className={`person-row${busy ? ' is-busy' : ''}`} onClick={(ev) => { ev.stopPropagation(); open({ type: 'person', id }); }}>
+              <Avatar id={id} size={52} />
+              <span>
+                {p.name}
+                {role && role !== 'masul' && <span className="faint">, {ROLE[lang][role as keyof (typeof ROLE)['uz']]}</span>}
+              </span>
+            </button>
+            {phone && <a className="ig-button" data-variant="primary" href={telHref(phone)} onClick={(ev) => ev.stopPropagation()}>{T.call}</a>}
+          </span>
         );
       })}
     </span>

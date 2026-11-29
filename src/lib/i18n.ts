@@ -47,6 +47,9 @@ const uz = {
   show: 'Кўрсатиш', hide: 'Яшириш', tapYourName: 'Исмингизни босинг', enterCode: 'Кодингизни киритинг',
   codeHint: 'Кодни штабдан сўранг', nothingToday: 'Бугун пункт йўқ', nextEvent: 'Кейинги пункт',
   openMap: 'Харитани очиш', more: 'Батафсил', inShort: (x: string) => `${x}дан кейин`, nowLive: 'Ҳозир',
+  tabMine: 'Менинг вазифаларим', uploadPhoto: 'Расм юклаш', changePhoto: 'Расмни алмаштириш', photos: 'Расмлар',
+  tomorrow: 'Эртага', doneN: (n: number) => `Бажарилди: ${n}`, noTasks: 'Сизга вазифа бириктирилмаган',
+  uploading: 'Юкланмоқда', photoHint: 'Ҳар бир масъулга расм қўйинг: исмни босинг', calendarHint: 'Ҳар бир вазифадан 30 ва 10 дақиқа олдин эслатади',
 };
 
 type Dict = { [K in keyof typeof uz]: (typeof uz)[K] extends (...a: never[]) => string ? (...a: never[]) => string : string };
@@ -95,6 +98,9 @@ const ru: Dict = {
   show: 'Показать', hide: 'Скрыть', tapYourName: 'Нажмите на своё имя', enterCode: 'Введите ваш код',
   codeHint: 'Код можно узнать в штабе', nothingToday: 'Сегодня пунктов нет', nextEvent: 'Следующий пункт',
   openMap: 'Открыть карту', more: 'Подробнее', inShort: (x: string) => `через ${x}`, nowLive: 'Сейчас',
+  tabMine: 'Мои задачи', uploadPhoto: 'Загрузить фото', changePhoto: 'Заменить фото', photos: 'Фото',
+  tomorrow: 'Завтра', doneN: (n: number) => `Выполнено: ${n}`, noTasks: 'У вас нет задач',
+  uploading: 'Загрузка', photoHint: 'Поставьте фото каждому ответственному: нажмите на имя', calendarHint: 'Напомнит за 30 и 10 минут до каждой задачи',
 };
 
 export const STRINGS: Record<Lang, typeof uz> = { uz, ru: ru as typeof uz };

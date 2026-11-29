@@ -1181,3 +1181,310 @@ details.more[open] > .kv {
     transition: none !important;
   }
 }
+
+/* =====================================================================
+   Сейчас — жёлтым, прошло — зелёным, время — крупно, фото людей.
+   ===================================================================== */
+:root {
+  --now-bg: #fff3c4;
+  --now-ink: #7a5200;
+  --now-bar: #e7a400;
+  --done-bg: #e8f6ee;
+  --done-ink: #157347;
+  --done-bar: #1f9d55;
+}
+
+:root[data-theme='dark'] {
+  --now-bg: #3a3000;
+  --now-ink: #ffd34d;
+  --now-bar: #f2b705;
+  --done-bg: #0f2a1d;
+  --done-ink: #4ade80;
+  --done-bar: #22c55e;
+}
+
+/* Строка программы: время крупнее названия. */
+.ev-list > li.ev {
+  --row-bg: var(--surface);
+  gap: 14px;
+  padding-block: 16px;
+}
+
+.ev-time {
+  display: flex;
+  flex-direction: column;
+  width: 84px;
+}
+
+.ev-start {
+  font: 800 28px/1 var(--font-ui);
+  letter-spacing: -0.01em;
+}
+
+.ev-end {
+  margin-top: 6px;
+  font: 800 16px/1.2 var(--font-ui);
+  color: var(--ink-3);
+}
+
+.ev-title {
+  font: 800 18px/1.35 var(--font-ui);
+}
+
+.ev-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: none;
+}
+
+.ev-done {
+  font: 800 30px/1 var(--font-ui);
+  color: var(--done-ink);
+}
+
+.ev-mine {
+  font: 800 13px/1.2 var(--font-ui);
+  letter-spacing: 0.05em;
+  color: var(--tint);
+}
+
+/* Сейчас — жёлтая строка. */
+.ev-list > li.is-now {
+  --row-bg: var(--now-bg);
+  --pulse: var(--now-bar);
+  margin-inline: -20px;
+  padding-inline: 20px;
+  background: var(--now-bg);
+}
+
+.ev-list > li.is-now .ev-start,
+.ev-list > li.is-now .ev-state {
+  color: var(--now-ink);
+}
+
+.ev-list > li.is-now .bar > i {
+  background: var(--now-bar);
+}
+
+/* Прошло — зелёная строка с ✓. */
+.ev-list > li.is-done {
+  --row-bg: var(--done-bg);
+  margin-inline: -20px;
+  padding-inline: 20px;
+  background: var(--done-bg);
+}
+
+.ev-list > li.is-done .ev-start {
+  color: var(--done-ink);
+}
+
+.ev-list > li.is-done .ev-end,
+.ev-list > li.is-done .ev-title {
+  color: var(--ink-2);
+}
+
+@media (min-width: 640px) {
+  .ev-list > li.is-now,
+  .ev-list > li.is-done {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+
+.past-row .ev-done {
+  font-size: 26px;
+}
+
+.ig-rows > li.now-line {
+  color: var(--now-ink);
+}
+
+.now-line::after {
+  background: var(--now-bar);
+}
+
+/* Пульсирующая точка берёт цвет из контекста. */
+.pulse {
+  background: var(--pulse, var(--tint));
+  animation: pulse-any 1.8s ease-out infinite;
+}
+
+@keyframes pulse-any {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--pulse, var(--tint)) 60%, transparent);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 12px color-mix(in oklab, var(--pulse, var(--tint)) 0%, transparent);
+  }
+}
+
+/* Фото людей. */
+.av {
+  --s: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--tint) 12%, var(--surface));
+  color: var(--tint);
+  font: 800 calc(var(--s) * 0.36) / 1 var(--font-ui);
+  letter-spacing: 0;
+}
+
+.av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: fade 600ms var(--ease-pro) both;
+}
+
+.faces {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.faces .av {
+  box-shadow: 0 0 0 3px var(--row-bg, var(--surface));
+}
+
+.faces .av + .av {
+  margin-left: -12px;
+}
+
+.faces-more {
+  margin-left: 8px;
+  font: 800 16px/1 var(--font-ui);
+  color: var(--ink-3);
+}
+
+.person-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink);
+}
+
+.person-row.is-busy::after {
+  display: none;
+}
+
+.person-row.is-busy .av {
+  box-shadow: 0 0 0 3px var(--now-bar);
+}
+
+.me-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.me-name {
+  display: block;
+  font: 800 24px/1.2 var(--font-ui);
+}
+
+.me-sub {
+  display: block;
+  margin-top: 4px;
+  font: 800 15px/1.2 var(--font-ui);
+  color: var(--ink-3);
+}
+
+.person-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.photo-btn {
+  cursor: pointer;
+}
+
+.row-li .av {
+  margin-right: 2px;
+}
+
+/* «Ваша задача»: время крупно, сейчас — жёлтым. */
+.mytask-time {
+  font: 800 34px/1 var(--font-ui);
+}
+
+.mytask-time-end {
+  font-size: 22px;
+  color: var(--ink-3);
+}
+
+.mytask-day {
+  font: 800 16px/1.2 var(--font-ui);
+  color: var(--ink-2);
+}
+
+.mytask-left {
+  font: 800 17px/1.2 var(--font-ui);
+}
+
+.mytask[data-state='live'] {
+  --pulse: var(--now-bar);
+  background: color-mix(in oklab, var(--now-bg) 94%, transparent);
+}
+
+.mytask[data-state='live'] .mytask-digits,
+.mytask[data-state='live'] .mytask-label,
+.mytask[data-state='live'] .mytask-head,
+.mytask[data-state='live'] .mytask-left {
+  color: var(--now-ink);
+}
+
+.mytask[data-state='live'] .bar > i {
+  background: var(--now-bar);
+}
+
+/* Гость: «сейчас» — жёлтая плашка-строка. */
+.g-now {
+  --pulse: var(--now-bar);
+  margin-inline: -6px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--now-bg);
+}
+
+.g-now .g-label,
+.g-now .g-until {
+  color: var(--now-ink);
+}
+
+.g-now .bar > i {
+  background: var(--now-bar);
+}
+
+/* Прогресс дня — зелёным. */
+.hero .bar > i {
+  background: var(--done-bar);
+}
+
+.hero-count {
+  color: var(--done-ink);
+}
+
+/* Вкладки: две строки для длинных подписей. */
+.ig-tabbar a {
+  font-size: 11.5px;
+  line-height: 1.1;
+  white-space: normal;
+}

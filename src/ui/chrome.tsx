@@ -22,18 +22,19 @@ export function Header({ right }: { right?: ReactNode }) {
   );
 }
 
-type TabDef = { id: Tab; label: 'tabNow' | 'tabProgram' | 'tabContacts' | 'tabInfo' | 'tabShtab' };
+type TabDef = { id: Tab; label: 'tabNow' | 'tabMine' | 'tabProgram' | 'tabContacts' | 'tabInfo' | 'tabShtab' };
 
-const TABS: TabDef[] = [
-  { id: 'now', label: 'tabNow' },
-  { id: 'program', label: 'tabProgram' },
-  { id: 'contacts', label: 'tabContacts' },
-  { id: 'info', label: 'tabInfo' },
-];
-
+/** У человека — «Менинг вазифаларим», у админа на этом месте — «Штаб». */
 function useTabs(): TabDef[] {
-  const { staff } = useApp();
-  return staff ? [...TABS, { id: 'shtab', label: 'tabShtab' }] : TABS;
+  const { me, staff } = useApp();
+  const second: TabDef = me ? { id: 'mine', label: 'tabMine' } : staff ? { id: 'shtab', label: 'tabShtab' } : { id: 'mine', label: 'tabMine' };
+  return [
+    { id: 'now', label: 'tabNow' },
+    second,
+    { id: 'program', label: 'tabProgram' },
+    { id: 'contacts', label: 'tabContacts' },
+    { id: 'info', label: 'tabInfo' },
+  ];
 }
 
 function TabLink({ t }: { t: TabDef }) {
