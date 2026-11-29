@@ -2,7 +2,7 @@ import { useApp } from '../state.tsx';
 import { abs, hm } from '../lib/time.ts';
 import { fmtDate, relIn } from '../lib/i18n.ts';
 import { departureOf } from '../lib/engine.ts';
-import { Header } from '../ui/chrome.tsx';
+import { TopBar } from '../ui/chrome.tsx';
 import { Avatar, clickable, Kv } from '../ui/bits.tsx';
 import { DoneMark, KindIcon } from '../ui/icons.tsx';
 import bkrmWhite from '../assets/img/logo-bkrm-h-white.png';
@@ -15,7 +15,7 @@ export function Info() {
   const usedVenues = program.venues.filter((v) => evs.some((e) => e.venueId === v.id));
   return (
     <>
-      <Header title={T.tabInfo} />
+      <TopBar title={T.tabInfo} />
       <div className="wrap stack">
         <section className="section">
           <h2 className="section-title">{T.guests}</h2>

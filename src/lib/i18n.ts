@@ -34,6 +34,18 @@ const uz = {
   doneOf: (d: number, n: number) => `${d} / ${n}`,
   changesN: (n: number) => `${n} та ўзгариш`,
   tasksN: (n: number) => `${n} та вазифа`,
+  untilT: (t: string) => `${t} гача`,
+  yourTask: 'Сизнинг вазифангиз', startsIn: 'Бошланишига', endsIn: 'Тугашига', mine: 'Меники',
+  todayProgram: 'Бугунги дастур', guestsNow: 'Меҳмонлар ҳозир', admin: 'Админ', password: 'Парол',
+  edit: 'Таҳрирлаш', addEvent: 'Пункт қўшиш', save: 'Сақлаш', saved: 'Сақланди', saveError: 'Сақлаб бўлмади',
+  shift: 'Вақтни суриш', andFollowing: 'Шу меҳмоннинг кейинги пунктлари ҳам', cancelEvent: 'Бекор қилиш',
+  restoreEvent: 'Тиклаш', deleteEvent: 'Ўчириш', fTitle: 'Номи', fStart: 'Бошланиши', fEnd: 'Тугаши',
+  fKind: 'Тури', fDate: 'Кун', fNote: 'Изоҳ', fCritical: 'Муҳим пункт', none: '—', saving: 'Сақланмоқда',
+  newEvent: 'Янги пункт', adminMode: 'Админ режими', allDays: 'Барча кунлар',
+  dayOf: (n: number, total: number) => `${total} кундан ${n}-куни`,
+  pastN: (n: number) => `Ўтган пунктлар: ${n}`,
+  show: 'Кўрсатиш', hide: 'Яшириш', tapYourName: 'Исмингизни босинг', enterCode: 'Кодингизни киритинг',
+  codeHint: 'Кодни штабдан сўранг', nothingToday: 'Бугун пункт йўқ', nextEvent: 'Кейинги пункт',
 };
 
 type Dict = { [K in keyof typeof uz]: (typeof uz)[K] extends (...a: never[]) => string ? (...a: never[]) => string : string };
@@ -69,6 +81,18 @@ const ru: Dict = {
   doneOf: (d: number, n: number) => `${d} / ${n}`,
   changesN: (n: number) => `${n} изм.`,
   tasksN: (n: number) => `${n} задач`,
+  untilT: (t: string) => `до ${t}`,
+  yourTask: 'Ваша задача', startsIn: 'До начала', endsIn: 'До конца', mine: 'Мои',
+  todayProgram: 'Программа на сегодня', guestsNow: 'Гости сейчас', admin: 'Админ', password: 'Пароль',
+  edit: 'Изменить', addEvent: 'Добавить пункт', save: 'Сохранить', saved: 'Сохранено', saveError: 'Не удалось сохранить',
+  shift: 'Сдвинуть время', andFollowing: 'И следующие пункты этого гостя', cancelEvent: 'Отменить пункт',
+  restoreEvent: 'Вернуть', deleteEvent: 'Удалить', fTitle: 'Название', fStart: 'Начало', fEnd: 'Конец',
+  fKind: 'Тип', fDate: 'День', fNote: 'Заметка', fCritical: 'Важный пункт', none: '—', saving: 'Сохранение',
+  newEvent: 'Новый пункт', adminMode: 'Режим админа', allDays: 'Все дни',
+  dayOf: (n: number, total: number) => `День ${n} из ${total}`,
+  pastN: (n: number) => `Прошло пунктов: ${n}`,
+  show: 'Показать', hide: 'Скрыть', tapYourName: 'Нажмите на своё имя', enterCode: 'Введите ваш код',
+  codeHint: 'Код можно узнать в штабе', nothingToday: 'Сегодня пунктов нет', nextEvent: 'Следующий пункт',
 };
 
 export const STRINGS: Record<Lang, typeof uz> = { uz, ru: ru as typeof uz };

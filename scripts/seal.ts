@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { canonical, codeFor } from '../src/lib/codes.ts';
-import { personSalt, sealJson, STAFF_SALT, wrapMaster } from '../src/lib/vault.ts';
+import { ADMIN_SALT, personSalt, sealJson, STAFF_SALT, wrapMaster } from '../src/lib/vault.ts';
 import type { Contacts, Program, Sealed, Vault } from '../src/lib/types.ts';
 
 const ITER = 120_000;
@@ -34,6 +34,9 @@ const vault: Vault = {
   data: await sealJson(raw, { program, contacts }),
   keys,
   staff: await wrapMaster(staffSecret, STAFF_SALT, ITER, raw),
+  ...(existsSync(`${SRC}/admin-password.txt`)
+    ? { admin: await wrapMaster(canonical(readFileSync(`${SRC}/admin-password.txt`, 'utf8').trim()), ADMIN_SALT, ITER, raw) }
+    : {}),
 };
 
 mkdirSync('public/data', { recursive: true });

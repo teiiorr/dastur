@@ -7,7 +7,7 @@ import { fmtDate } from '../lib/i18n.ts';
 import { onDuty, problems, soon } from '../lib/engine.ts';
 import { codeFor } from '../lib/codes.ts';
 import { copyText, tgShareHref } from '../lib/links.ts';
-import { Header } from '../ui/chrome.tsx';
+import { TopBar } from '../ui/chrome.tsx';
 import { Avatar, clickable, Kv } from '../ui/bits.tsx';
 import { Ico } from '../ui/icons.tsx';
 
@@ -25,7 +25,7 @@ export function Shtab() {
 
   return (
     <>
-      <Header title={T.tabShtab} />
+      <TopBar title={T.tabShtab} />
       <div className="wrap stack">
         <section className="section">
           <h2 className="section-title">{T.onDutyNow}</h2>

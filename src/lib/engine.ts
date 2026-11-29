@@ -1,4 +1,4 @@
-import type { Contacts, Ev, Guest, GuestId, Kind, Lane, Program, RawEvent } from './types.ts';
+import type { Contacts, Ev, Guest, GuestId, Kind, Lane, Overrides, Program, RawEvent } from './types.ts';
 import { abs, dayKey, DAY, HOUR, MIN } from './time.ts';
 
 /** Лимит длительности (мин) для пунктов без времени окончания. */
@@ -177,6 +177,14 @@ export function problems(evs: Ev[], program: Program, contacts: Contacts | null,
   if (noAddr.length) out.push({ type: 'noAddress', venueIds: noAddr });
 
   return out;
+}
+
+/** Накладывает правки админа на программу. */
+export function applyOverrides(p: Program, ov: Overrides | null): Program {
+  if (!ov) return p;
+  const events = p.events.map((e) => (ov.patch[e.id] ? { ...e, ...ov.patch[e.id] } : e));
+  for (const a of ov.added) events.push(ov.patch[a.id] ? { ...a, ...ov.patch[a.id] } : a);
+  return { ...p, events };
 }
 
 /** Нормализация имён для сверки разных написаний в PDF. */

@@ -1,7 +1,7 @@
 import { useApp } from './state.tsx';
 import { Entry } from './screens/Entry.tsx';
 import { Now } from './screens/Now.tsx';
-import { Me } from './screens/Me.tsx';
+
 import { Program } from './screens/Program.tsx';
 import { Contacts } from './screens/Contacts.tsx';
 import { Info } from './screens/Info.tsx';
@@ -13,7 +13,7 @@ export function App() {
   const { status, tab, staff, simulated, toast } = useApp();
   if (status !== 'ready') return <Entry />;
   const screen =
-    tab === 'me' ? <Me /> :
+     
     tab === 'program' ? <Program /> :
     tab === 'contacts' ? <Contacts /> :
     tab === 'info' ? <Info /> :

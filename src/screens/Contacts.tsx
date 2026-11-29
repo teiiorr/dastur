@@ -5,7 +5,7 @@ import { fmtDate } from '../lib/i18n.ts';
 import { myTask } from '../lib/engine.ts';
 import { copyText, telHref, tgHref } from '../lib/links.ts';
 import type { ContactEntry } from '../lib/types.ts';
-import { Header } from '../ui/chrome.tsx';
+import { TopBar } from '../ui/chrome.tsx';
 import { Avatar, clickable } from '../ui/bits.tsx';
 import { Ico } from '../ui/icons.tsx';
 import { normName } from '../lib/engine.ts';
@@ -38,7 +38,7 @@ export function Contacts() {
   });
   return (
     <>
-      <Header title={T.tabContacts} />
+      <TopBar title={T.tabContacts} />
       <div className="wrap stack">
         {contacts.shtab && (
           <section className="section">

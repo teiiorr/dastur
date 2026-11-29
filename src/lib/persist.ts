@@ -3,7 +3,7 @@
  * Восстанавливаем из любого уцелевшего хранилища.
  */
 
-export interface Session { me: string | null; key: string; staff?: boolean }
+export interface Session { me: string | null; key: string; staff?: boolean; admin?: boolean; token?: string }
 
 const KEY = 'tashrif.session';
 const COOKIE = 'tashrif_s';

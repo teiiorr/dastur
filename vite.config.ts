@@ -44,6 +44,6 @@ export default defineConfig({
       },
     }),
   ],
-  server: { host: true },
+  server: { host: true, proxy: { '/api': { target: 'https://dastur-online.vercel.app', changeOrigin: true } } },
   test: { environment: 'node' },
 });

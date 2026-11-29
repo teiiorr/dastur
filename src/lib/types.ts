@@ -99,6 +99,15 @@ export interface Vault {
   data: Sealed;
   keys: Record<string, Sealed>;
   staff: Sealed;
+  admin?: Sealed;
+}
+
+/** Правки админа поверх программы: изменения пунктов и новые пункты. */
+export interface Overrides {
+  rev: number;
+  at: number;
+  patch: Record<string, Partial<RawEvent>>;
+  added: RawEvent[];
 }
 
 export interface VaultPayload { program: Program; contacts: Contacts }

@@ -71,3 +71,10 @@ export async function openJson<T>(raw: Uint8Array, s: Sealed): Promise<T> {
 
 export const personSalt = (id: string) => `tashrif:person:${id}`;
 export const STAFF_SALT = 'tashrif:staff';
+export const ADMIN_SALT = 'tashrif:admin';
+
+/** Токен записи для сервера: SHA-256 от канонического пароля админа (hex). */
+export async function adminToken(canonicalPassword: string): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(`tashrif-admin:${canonicalPassword}`)));
+  return [...d].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
