@@ -1,15 +1,12 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import { IconArrowLeft, IconChevronRight, IconKey, IconSearch } from '@tabler/icons-react';
+import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import { useApp } from '../state.tsx';
-import { Avatar, PageHeader } from '../ui/bits.tsx';
 import { Header } from '../ui/chrome.tsx';
-import { Ico } from '../ui/icons.tsx';
 import { normName } from '../lib/engine.ts';
 import { ADMIN_ID } from '../config.ts';
 
 const surname = (name: string) => normName(name.split(/\s+/).slice(-1)[0] ?? name);
 
-/** Вход: нажать своё имя, ввести код. Без регистрации. */
+/** Вход: нажать своё имя, ввести код. */
 export function Entry() {
   const { vault, T, lang, setLang, unlock, preselect, status, reload } = useApp();
   const [q, setQ] = useState('');
@@ -36,6 +33,12 @@ export function Entry() {
     }
   };
 
+  const pick = (id: string) => {
+    setSel(id);
+    setCode('');
+    setErr(false);
+  };
+
   const langSwitch = (
     <span className="ig-segmented lang-switch">
       <button type="button" aria-pressed={lang === 'uz'} onClick={() => setLang('uz')}>Ўз</button>
@@ -45,28 +48,25 @@ export function Entry() {
 
   let body;
   if (status === 'loading') {
-    body = <p className="muted">{T.loading}</p>;
+    body = <p className="muted big-text">{T.loading}</p>;
   } else if (status === 'error' || !vault) {
     body = (
       <div className="stack">
-        <p className="danger">{T.loadError}</p>
-        <button type="button" className="ig-button" data-variant="primary" onClick={reload}>{T.retry}</button>
+        <p className="danger big-text">{T.loadError}</p>
+        <button type="button" className="ig-button wide" data-variant="primary" data-size="l" onClick={reload}>{T.retry}</button>
       </div>
     );
   } else if (sel && (p || isAdmin)) {
     body = (
-      <div className="code-wrap appear">
-        <button type="button" className="ig-button" data-variant="ghost" onClick={() => { setSel(null); setErr(false); }}>
-          <Ico as={IconArrowLeft} /> {T.back}
-        </button>
+      <div className="stack appear" key={sel}>
+        <button type="button" className="ig-button back" data-variant="ghost" onClick={() => { setSel(null); setErr(false); }}>← {T.back}</button>
         <section className="ig-glass ig-card code-card">
-          {p ? <Avatar id={p.id} name={p.name} size={80} me /> : <span className="av" data-me style={{ ['--s' as string]: '80px' }}><Ico as={IconKey} size={34} /></span>}
-          <h1 className="ig-page-title center">{p ? p.name : T.admin}</h1>
-          <form className="ig-field code-form" onSubmit={submit}>
-            <label htmlFor="code">{isAdmin ? T.password : T.enterCode}</label>
+          <h1 className="page-title center">{p ? p.name : T.admin}</h1>
+          <form className="stack code-form" onSubmit={submit}>
+            <label className="field-label center" htmlFor="code">{isAdmin ? T.password : T.enterCode}</label>
             <input
               id="code"
-              className="ig-input code-input"
+              className={`ig-input code-input${err ? ' shake' : ''}`}
               value={code}
               aria-invalid={err || undefined}
               onChange={(e) => { setCode(e.target.value); setErr(false); }}
@@ -78,7 +78,7 @@ export function Entry() {
               maxLength={12}
               enterKeyHint="go"
             />
-            {err ? <span className="ig-field-error" role="alert">{T.wrongCode}</span> : !isAdmin && <span className="ig-field-hint">{T.codeHint}</span>}
+            {err ? <p className="danger center" role="alert">{T.wrongCode}</p> : !isAdmin && <p className="faint center">{T.codeHint}</p>}
             <button type="submit" className="ig-button wide" data-variant="primary" data-size="l" aria-disabled={!code.trim() || busy || undefined}>
               {busy ? T.checking : T.enter}
             </button>
@@ -88,33 +88,21 @@ export function Entry() {
     );
   } else {
     body = (
-      <>
-        <PageHeader title={T.whoAreYou}>
-          <p className="muted lead">{T.tapYourName}</p>
-        </PageHeader>
-        <div className="stack">
-          <label className="search-field">
-            <Ico as={IconSearch} />
-            <input className="ig-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} aria-label={T.search} />
-          </label>
-          <div className="ig-card list-card" data-variant="solid" data-bare>
-            <ul className="ig-rows names">
-              {people.map((x) => (
-                <li key={x.id}>
-                  <button type="button" className="name-row" onClick={() => { setSel(x.id); setCode(''); setErr(false); }}>
-                    <Avatar id={x.id} name={x.name} size={40} />
-                    <span className="grow">{x.name}</span>
-                    <Ico as={IconChevronRight} size={18} className="faint" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <button type="button" className="ig-button admin-link" data-variant="ghost" onClick={() => { setSel(ADMIN_ID); setCode(''); setErr(false); }}>
-            <Ico as={IconKey} /> {T.admin}
-          </button>
+      <div className="stack">
+        <h1 className="page-title appear">{T.whoAreYou}</h1>
+        <p className="muted big-text appear" style={{ '--i': 1 } as CSSProperties}>{T.tapYourName}</p>
+        <input className="ig-input search appear" style={{ '--i': 2 } as CSSProperties} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T.search} aria-label={T.search} />
+        <div className="ig-card list-card appear" data-variant="solid" style={{ '--i': 3 } as CSSProperties}>
+          <ul className="ig-rows names">
+            {people.map((x, i) => (
+              <li key={x.id} className="name-li" style={{ '--i': Math.min(i, 16) } as CSSProperties}>
+                <button type="button" className="name-row" onClick={() => pick(x.id)}>{x.name}</button>
+              </li>
+            ))}
+          </ul>
         </div>
-      </>
+        <button type="button" className="ig-button admin-link" data-variant="ghost" onClick={() => pick(ADMIN_ID)}>{T.admin}</button>
+      </div>
     );
   }
 
@@ -122,7 +110,7 @@ export function Entry() {
     <>
       <Header right={langSwitch} />
       <main className="ig-main entry">
-        <div className="content">{body}</div>
+        <div className="content screen">{body}</div>
       </main>
     </>
   );

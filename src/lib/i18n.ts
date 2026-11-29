@@ -46,6 +46,7 @@ const uz = {
   pastN: (n: number) => `Ўтган пунктлар: ${n}`,
   show: 'Кўрсатиш', hide: 'Яшириш', tapYourName: 'Исмингизни босинг', enterCode: 'Кодингизни киритинг',
   codeHint: 'Кодни штабдан сўранг', nothingToday: 'Бугун пункт йўқ', nextEvent: 'Кейинги пункт',
+  openMap: 'Харитани очиш', more: 'Батафсил', inShort: (x: string) => `${x}дан кейин`, nowLive: 'Ҳозир',
 };
 
 type Dict = { [K in keyof typeof uz]: (typeof uz)[K] extends (...a: never[]) => string ? (...a: never[]) => string : string };
@@ -93,6 +94,7 @@ const ru: Dict = {
   pastN: (n: number) => `Прошло пунктов: ${n}`,
   show: 'Показать', hide: 'Скрыть', tapYourName: 'Нажмите на своё имя', enterCode: 'Введите ваш код',
   codeHint: 'Код можно узнать в штабе', nothingToday: 'Сегодня пунктов нет', nextEvent: 'Следующий пункт',
+  openMap: 'Открыть карту', more: 'Подробнее', inShort: (x: string) => `через ${x}`, nowLive: 'Сейчас',
 };
 
 export const STRINGS: Record<Lang, typeof uz> = { uz, ru: ru as typeof uz };

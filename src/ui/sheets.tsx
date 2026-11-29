@@ -1,17 +1,12 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import {
-  IconBrandTelegram, IconBroadcast, IconCalendarPlus, IconCopy, IconHistory, IconLanguage, IconLogout, IconMoon,
-  IconNavigation, IconPencil, IconPhone, IconPlus, IconShare, IconSun, IconTrash, IconX,
-} from '@tabler/icons-react';
 import { useApp } from '../state.tsx';
 import type { Ev, Kind, Lane, RawEvent } from '../lib/types.ts';
 import { fmtDay, guestLabel, KIND, relIn, relLeft } from '../lib/i18n.ts';
-import { handover, isDone, isLive, mine, progressOf } from '../lib/engine.ts';
+import { isDone, isLive, mine, progressOf } from '../lib/engine.ts';
 import { abs, dayKey, hm } from '../lib/time.ts';
-import { copyText, download, googleHref, shareText, telHref, tgHref, yandexHref } from '../lib/links.ts';
+import { copyText, download, shareText, telHref, tgHref, yandexHref } from '../lib/links.ts';
 import { buildIcs } from '../lib/ics.ts';
-import { Avatar, Bar, Kv, People, rolesOf, timeRange, VenueLine } from './bits.tsx';
-import { DoneMark, Ico, IconStar, KindIcon } from './icons.tsx';
+import { Bar, Kv, People, rolesOf, timeRange } from './bits.tsx';
 
 export function Sheet({ children, label }: { children: ReactNode; label: string }) {
   const { close, T } = useApp();
@@ -28,10 +23,9 @@ export function Sheet({ children, label }: { children: ReactNode; label: string 
     <div className="sheet-wrap" role="dialog" aria-modal="true" aria-label={label}>
       <button type="button" className="sheet-backdrop" aria-label={T.close} onClick={close} />
       <div className="sheet ig-glass" data-strength="strong">
-        <button type="button" className="ig-button sheet-close" data-variant="ghost" data-icon="only" data-size="s" onClick={close} aria-label={T.close}>
-          <Ico as={IconX} />
-        </button>
+        <div className="sheet-grip" aria-hidden />
         {children}
+        <button type="button" className="ig-button wide sheet-close" data-variant="outline" data-size="l" onClick={close}>{T.close}</button>
       </div>
     </div>
   );
@@ -80,7 +74,7 @@ function AdminTools({ e }: { e: Ev }) {
       <span className="kv-label">{T.shift}</span>
       <div className="shift-row">
         {[-10, -5, 5, 10, 15, 30].map((m) => (
-          <button type="button" key={m} className="ig-button" data-variant="outline" data-size="s" aria-disabled={busy || undefined} onClick={() => !busy && shift(m)}>
+          <button type="button" key={m} className="ig-button" data-variant="outline" aria-disabled={busy || undefined} onClick={() => !busy && shift(m)}>
             {m > 0 ? `+${m}` : m}
           </button>
         ))}
@@ -90,7 +84,7 @@ function AdminTools({ e }: { e: Ev }) {
         <span>{T.andFollowing}</span>
       </label>
       <div className="actions">
-        <button type="button" className="ig-button" data-variant="outline" onClick={() => open({ type: 'edit', id: e.id })}><Ico as={IconPencil} /> {T.edit}</button>
+        <button type="button" className="ig-button" data-variant="outline" onClick={() => open({ type: 'edit', id: e.id })}>{T.edit}</button>
         <button type="button" className="ig-button" data-variant="outline" aria-disabled={busy || undefined} onClick={() => !busy && run((ov) => { ov.patch[e.id] = { ...ov.patch[e.id], cancelled: !e.cancelled }; return ov; })}>
           {e.cancelled ? T.restoreEvent : T.cancelEvent}
         </button>
@@ -99,78 +93,59 @@ function AdminTools({ e }: { e: Ev }) {
   );
 }
 
+/** Пункт: что, когда, где, кто. Остальное — под «Подробнее». */
 function EventSheet({ id }: { id: string }) {
   const app = useApp();
-  const { evs, now, lang, T, person, open, me, admin } = app;
+  const { evs, now, lang, T, person, admin } = app;
   const ics = useIcs();
   const e = evs.find((x) => x.id === id);
   if (!e) return null;
   const live = isLive(e, now);
   const done = isDone(e, now);
-  const { prev, next } = handover(evs, e);
   const ch = app.changed.get(e.id);
   const v = app.venue(e.venueId);
+  const hasMore = !!(e.with?.length || e.note || e.text !== e.title);
   return (
     <Sheet label={e.title}>
-      <span className="sheet-kind"><KindIcon kind={e.kind} size={20} /> {KIND[lang][e.kind]}</span>
-      <h2 className="sheet-title">
-        {e.critical && <IconStar size={20} stroke={1.75} className="ev-star" aria-hidden />} {e.title}
-      </h2>
-      <Kv k={T.time}>
-        <span className="big num">{timeRange(e)}</span>
+      <span className="sheet-kind">{KIND[lang][e.kind]}</span>
+      <h2 className="sheet-title">{e.title}</h2>
+      <div className="sheet-time">
+        <span className="sheet-time-big num">{timeRange(e)}</span>
         <span className="muted">{fmtDay(e.s, lang)}</span>
         {e.cancelled ? (
           <span className="danger">{T.cancelled}</span>
         ) : done ? (
-          <span className="success row-inline"><DoneMark size={18} /> {T.done}</span>
+          <span className="success">✓ {T.done}</span>
         ) : (
-          <span className={live ? 'tint' : 'muted'}>{live ? `${T.now}: ${relLeft(e.e - now, lang)}` : relIn(e.s - now, lang)}</span>
+          <span className={live ? 'tint' : 'muted'}>{live ? `${T.nowLive}, ${relLeft(e.e - now, lang)}` : relIn(e.s - now, lang)}</span>
         )}
-        {live && <Bar value={progressOf(e, now)} />}
+        {live && <Bar value={progressOf(e, now)} live />}
         {ch && <span className="warning">{T.changed}{ch.wasStart && ch.wasStart !== e.start ? `: ${ch.wasStart} → ${e.start}` : ''}</span>}
-      </Kv>
+      </div>
       <Kv k={T.guest}>{guestLabel(e.lanes, lang, app.guestNames)}</Kv>
       {v && (
         <Kv k={T.place}>
           <span>{v.name}{e.venueGuessed ? `, ${T.approx}` : ''}</span>
-          {!v.noMap && (
-            <div className="actions">
-              <a className="ig-button" data-variant="primary" href={yandexHref(v)} target="_blank" rel="noreferrer"><Ico as={IconNavigation} /> {T.yandex}</a>
-              <a className="ig-button" data-variant="outline" href={googleHref(v)} target="_blank" rel="noreferrer">{T.google}</a>
-            </div>
-          )}
+          {!v.noMap && <a className="ig-button wide" data-variant="primary" data-size="l" href={yandexHref(v)} target="_blank" rel="noreferrer">{T.openMap}</a>}
         </Kv>
       )}
-      {e.duties.length > 0 && <Kv k={T.masul}><People ids={e.duties.map((d) => d.personId)} roles={rolesOf(e)} size={40} /></Kv>}
-      {e.with?.length ? (
-        <Kv k={T.withLabel}>
-          {e.with.map((w) => person(w)).filter(Boolean).map((p) => (
-            <span key={p!.id}>{p!.name}{p!.title && <span className="faint small">, {p!.title}</span>}</span>
-          ))}
-        </Kv>
-      ) : null}
-      {prev && (
-        <Kv k={T.from}>
-          <button type="button" className="link-line" onClick={() => open({ type: 'event', id: prev.id })}>{prev.start} {prev.title}</button>
-          <People ids={prev.duties.map((d) => d.personId)} exclude={me} size={32} />
-        </Kv>
+      {e.duties.length > 0 && <Kv k={T.masul}><People ids={e.duties.map((d) => d.personId)} roles={rolesOf(e)} /></Kv>}
+      {hasMore && (
+        <details className="more">
+          <summary>{T.more}</summary>
+          {e.with?.length ? (
+            <Kv k={T.withLabel}>
+              {e.with.map((w) => person(w)).filter(Boolean).map((p) => <span key={p!.id}>{p!.name}</span>)}
+            </Kv>
+          ) : null}
+          {e.note && <Kv k={T.note}>{e.note}</Kv>}
+          {e.text !== e.title && <Kv k={T.text}><span className="muted">{e.text}</span></Kv>}
+        </details>
       )}
-      {next && (
-        <Kv k={T.to}>
-          <button type="button" className="link-line" onClick={() => open({ type: 'event', id: next.id })}>{next.start} {next.title}</button>
-          <People ids={next.duties.map((d) => d.personId)} exclude={me} size={32} />
-        </Kv>
-      )}
-      {e.note && <Kv k={T.note}>{e.note}</Kv>}
-      {e.text !== e.title && <Kv k={T.text}><span className="muted">{e.text}</span></Kv>}
       {admin && <AdminTools e={e} />}
-      <div className="actions sheet-actions">
-        <button type="button" className="ig-button" data-variant="outline" onClick={async () => { if ((await shareText(eventShareText(e, app))) === 'copied') app.say(T.copied); }}>
-          <Ico as={IconShare} /> {T.share}
-        </button>
-        <button type="button" className="ig-button" data-variant="outline" onClick={() => ics([e], e.title, `tashrif-${e.id}.ics`)}>
-          <Ico as={IconCalendarPlus} /> {T.addCalendar}
-        </button>
+      <div className="actions">
+        <button type="button" className="ig-button" data-variant="outline" onClick={async () => { if ((await shareText(eventShareText(e, app))) === 'copied') app.say(T.copied); }}>{T.share}</button>
+        <button type="button" className="ig-button" data-variant="outline" onClick={() => ics([e], e.title, `tashrif-${e.id}.ics`)}>{T.addCalendar}</button>
       </div>
     </Sheet>
   );
@@ -288,10 +263,8 @@ function EditSheet({ id }: { id: string | null }) {
           <textarea id="f-note" className="ig-input" value={f.note} onChange={(e) => set('note', e.target.value)} />
         </div>
         <label className="check"><input type="checkbox" checked={f.critical} onChange={(e) => set('critical', e.target.checked)} /><span>{T.fCritical}</span></label>
-        <div className="actions">
-          <button type="submit" className="ig-button" data-variant="primary" data-size="l" aria-disabled={busy || undefined}>{busy ? T.saving : T.save}</button>
-          {added && <button type="button" className="ig-button" data-variant="danger" onClick={remove}><Ico as={IconTrash} /> {T.deleteEvent}</button>}
-        </div>
+        <button type="submit" className="ig-button wide" data-variant="primary" data-size="l" aria-disabled={busy || undefined}>{busy ? T.saving : T.save}</button>
+        {added && <button type="button" className="ig-button wide" data-variant="danger" data-size="l" onClick={remove}>{T.deleteEvent}</button>}
       </form>
     </Sheet>
   );
@@ -307,29 +280,26 @@ function PersonSheet({ id }: { id: string }) {
   const upcoming = mine(evs, id).filter((e) => e.e > now);
   return (
     <Sheet label={p.name}>
-      <div className="person-head">
-        <Avatar id={p.id} name={p.name} size={72} busy={upcoming.some((e) => isLive(e, now))} />
-        <div>
-          <h2 className="sheet-title">{p.name}</h2>
-          {p.title && <p className="muted small">{p.title}</p>}
+      <h2 className="sheet-title">{p.name}</h2>
+      {p.title && <p className="muted">{p.title}</p>}
+      {c.phone ? (
+        <a className="ig-button wide" data-variant="primary" data-size="l" href={telHref(c.phone)}>{T.call}</a>
+      ) : (
+        <p className="muted">{T.phoneTbd}</p>
+      )}
+      {(tg || c.phone) && (
+        <div className="actions">
+          {tg && <a className="ig-button" data-variant="outline" href={tg} target="_blank" rel="noreferrer">{T.telegram}</a>}
+          {c.phone && <button type="button" className="ig-button" data-variant="outline" onClick={async () => (await copyText(c.phone!)) && app.say(T.copied)}>{T.copy}</button>}
         </div>
-      </div>
-      <div className="actions">
-        {c.phone ? (
-          <a className="ig-button" data-variant="primary" data-size="l" href={telHref(c.phone)}><Ico as={IconPhone} /> {T.call}</a>
-        ) : (
-          <span className="muted">{T.phoneTbd}</span>
-        )}
-        {tg && <a className="ig-button" data-variant="outline" href={tg} target="_blank" rel="noreferrer"><Ico as={IconBrandTelegram} /> {T.telegram}</a>}
-        {c.phone && <button type="button" className="ig-button" data-variant="outline" onClick={async () => (await copyText(c.phone!)) && app.say(T.copied)}><Ico as={IconCopy} /> {T.copy}</button>}
-      </div>
+      )}
       {upcoming.length > 0 && (
         <Kv k={T.tasksOf}>
           <ul className="ig-rows compact">
             {upcoming.map((e) => (
               <li key={e.id} role="button" tabIndex={0} onClick={() => open({ type: 'event', id: e.id })}>
-                <KindIcon kind={e.kind} size={20} />
-                <span className="grow"><b className="num">{hm(e.s)}</b> {e.title}<br /><span className="ig-meta">{fmtDay(e.s, lang)}</span></span>
+                <span className="ev-time num">{hm(e.s)}</span>
+                <span className="grow">{e.title}<br /><span className="faint small">{fmtDay(e.s, lang)}</span></span>
               </li>
             ))}
           </ul>
@@ -347,20 +317,15 @@ function VenueSheet({ id }: { id: string }) {
   return (
     <Sheet label={v.name}>
       <h2 className="sheet-title">{v.name}</h2>
-      <Kv k={T.place}>{v.address || <span className="muted">{T.tbd}</span>}</Kv>
-      {!v.noMap && (
-        <div className="actions">
-          <a className="ig-button" data-variant="primary" data-size="l" href={yandexHref(v)} target="_blank" rel="noreferrer"><Ico as={IconNavigation} /> {T.yandex}</a>
-          <a className="ig-button" data-variant="outline" data-size="l" href={googleHref(v)} target="_blank" rel="noreferrer">{T.google}</a>
-        </div>
-      )}
+      {v.address && <p className="muted">{v.address}</p>}
+      {!v.noMap && <a className="ig-button wide" data-variant="primary" data-size="l" href={yandexHref(v)} target="_blank" rel="noreferrer">{T.openMap}</a>}
       {next.length > 0 && (
         <Kv k={T.nextHere}>
           <ul className="ig-rows compact">
             {next.map((e) => (
               <li key={e.id} role="button" tabIndex={0} onClick={() => open({ type: 'event', id: e.id })}>
-                <KindIcon kind={e.kind} size={20} />
-                <span className="grow"><b className="num">{hm(e.s)}</b> {e.title}<br /><span className="ig-meta">{fmtDay(e.s, lang)}</span></span>
+                <span className="ev-time num">{hm(e.s)}</span>
+                <span className="grow">{e.title}<br /><span className="faint small">{fmtDay(e.s, lang)}</span></span>
               </li>
             ))}
           </ul>
@@ -372,31 +337,22 @@ function VenueSheet({ id }: { id: string }) {
 
 function MenuSheet() {
   const app = useApp();
-  const { me, person, T, lang, setLang, theme, setTheme, staff, admin, go, logout, close, data } = app;
+  const { me, person, T, lang, setLang, theme, setTheme, staff, admin, go, logout, close } = app;
   const p = me ? person(me) : null;
   return (
     <Sheet label={T.menu}>
-      <div className="person-head">
-        {p && <Avatar id={p.id} name={p.name} size={56} me />}
-        <h2 className="sheet-title">{p ? p.name : admin ? T.adminMode : T.staffMode}</h2>
+      <h2 className="sheet-title">{p ? p.name : admin ? T.adminMode : T.staffMode}</h2>
+      <div className="menu-lang ig-segmented">
+        <button type="button" aria-pressed={lang === 'uz'} onClick={() => setLang('uz')}>Ўзбекча</button>
+        <button type="button" aria-pressed={lang === 'ru'} onClick={() => setLang('ru')}>Русский</button>
       </div>
-      <ul className="ig-rows menu">
-        <li>
-          <Ico as={IconLanguage} /> <span className="grow">{T.language}</span>
-          <span className="ig-segmented">
-            <button type="button" aria-pressed={lang === 'uz'} onClick={() => setLang('uz')}>Ўзбекча</button>
-            <button type="button" aria-pressed={lang === 'ru'} onClick={() => setLang('ru')}>Русский</button>
-          </span>
-        </li>
-        <li role="button" tabIndex={0} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-          <Ico as={theme === 'dark' ? IconSun : IconMoon} /> <span className="grow">{theme === 'dark' ? T.themeLight : T.themeDark}</span>
-        </li>
-        {staff && <li role="button" tabIndex={0} onClick={() => { close(); go('shtab'); }}><Ico as={IconBroadcast} /> <span className="grow">{T.tabShtab}</span></li>}
-        {admin && <li role="button" tabIndex={0} onClick={() => app.open({ type: 'edit', id: null })}><Ico as={IconPlus} /> <span className="grow">{T.addEvent}</span></li>}
-        <li role="button" tabIndex={0} onClick={() => app.open({ type: 'changes' })}><Ico as={IconHistory} /> <span className="grow">{T.changes}</span></li>
-        <li role="button" tabIndex={0} onClick={logout}><Ico as={IconLogout} /> <span className="grow">{T.changePerson}</span></li>
-      </ul>
-      {data && <p className="faint small">{T.dataVersion}: {data.program.version}</p>}
+      <button type="button" className="ig-button wide" data-variant="outline" data-size="l" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+        {theme === 'dark' ? T.themeLight : T.themeDark}
+      </button>
+      {staff && <button type="button" className="ig-button wide" data-variant="outline" data-size="l" onClick={() => { close(); go('shtab'); }}>{T.tabShtab}</button>}
+      {admin && <button type="button" className="ig-button wide" data-variant="outline" data-size="l" onClick={() => app.open({ type: 'edit', id: null })}>+ {T.addEvent}</button>}
+      <button type="button" className="ig-button wide" data-variant="outline" data-size="l" onClick={() => app.open({ type: 'changes' })}>{T.changes}</button>
+      <button type="button" className="ig-button wide" data-variant="ghost" data-size="l" onClick={logout}>{T.changePerson}</button>
     </Sheet>
   );
 }
@@ -414,12 +370,11 @@ function ChangesSheet() {
           const e = evs.find((x) => x.id === c.id);
           return (
             <li key={`${at}-${c.id}`} role="button" tabIndex={0} onClick={() => e && open({ type: 'event', id: e.id })}>
-              {e && <KindIcon kind={e.kind} size={20} />}
               <span className="grow">
                 {e ? `${e.start} ${e.title}` : c.id}
                 <br />
                 <span className="warning small">{c.kind === 'added' ? T.added : c.kind === 'removed' ? T.removed : `${T.changed}${c.wasStart && e && c.wasStart !== e.start ? `: ${c.wasStart} → ${e.start}` : ''}`}</span>
-                {e && <span className="ig-meta">, {fmtDay(e.s, lang)}, {hm(at)}</span>}
+                {e && <span className="faint small">, {fmtDay(e.s, lang)}</span>}
               </span>
             </li>
           );

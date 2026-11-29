@@ -1,144 +1,111 @@
-import { useMemo } from 'react';
-import { IconAlertTriangle, IconBrandTelegram, IconCopy } from '@tabler/icons-react';
+import { useMemo, type CSSProperties } from 'react';
 import { renderSVG } from 'uqr';
 import { useApp } from '../state.tsx';
 import { hm } from '../lib/time.ts';
 import { fmtDate } from '../lib/i18n.ts';
-import { onDuty, problems, soon } from '../lib/engine.ts';
+import { onDuty, problems } from '../lib/engine.ts';
 import { codeFor } from '../lib/codes.ts';
 import { copyText, tgShareHref } from '../lib/links.ts';
-import { Avatar, clickable, PageHeader, SectionHead } from '../ui/bits.tsx';
-import { Ico } from '../ui/icons.tsx';
+import { clickable } from '../ui/bits.tsx';
 
 export function Shtab() {
   const { evs, now, data, T, lang, person, open, say, venue, guestNames } = useApp();
   const program = data!.program;
   const base = `${location.origin}${location.pathname}`;
   const duty = onDuty(evs, now);
-  const next = soon(evs, now).filter((e) => e.s > now);
-  const list = problems(evs, program, data!.contacts, now);
+  const list = problems(evs, program, data!.contacts, now).filter((p) => !('past' in p) || !p.past);
   const qr = useMemo(() => renderSVG(base, { border: 1 }), [base]);
   const names = (ids: string[]) => ids.map((id) => person(id)?.name ?? id).join(', ');
 
   return (
-    <div className="content">
-      <PageHeader title={T.tabShtab} />
-      <div className="ig-sections">
-        <section>
-          <SectionHead title={T.onDutyNow} meta={duty.length} />
-          <div className="ig-card list-card" data-variant="solid" data-bare>
-            <ul className="ig-rows">
-              {duty.length === 0 && <li className="muted">{T.nobodyOnDuty}</li>}
-              {duty.map(({ personId, ev }) => {
-                const p = person(personId);
-                return p ? (
-                  <li key={`${personId}-${ev.id}`} {...clickable(() => open({ type: 'person', id: personId }))}>
-                    <Avatar id={p.id} name={p.name} size={40} busy />
-                    <span className="grow"><b>{p.name}</b><br /><span className="ig-meta num">{ev.start}–{hm(ev.e)}, {ev.title}</span></span>
-                  </li>
-                ) : null;
-              })}
-            </ul>
-          </div>
-        </section>
+    <div className="content screen">
+      <h1 className="page-title appear">{T.tabShtab}</h1>
 
-        <section>
-          <SectionHead title={T.next2h} meta={next.length} />
-          <div className="ig-card list-card" data-variant="solid" data-bare>
-            <ul className="ig-rows">
-              {next.length === 0 && <li className="muted">{T.nothing2h}</li>}
-              {next.map((e) => (
-                <li key={e.id} {...clickable(() => open({ type: 'event', id: e.id }))}>
-                  <b className="num slot-time">{e.start}</b>
-                  <span className="grow">{e.title}<br /><span className="ig-meta">{names(e.duties.map((d) => d.personId))}</span></span>
+      <section className="block-section">
+        <h2 className="section-title appear" style={{ '--i': 1 } as CSSProperties}>{T.onDutyNow}</h2>
+        <div className="ig-card list-card appear" data-variant="solid" style={{ '--i': 2 } as CSSProperties}>
+          <ul className="ig-rows">
+            {duty.length === 0 && <li className="muted">{T.nobodyOnDuty}</li>}
+            {duty.map(({ personId, ev }) => (
+              <li key={`${personId}-${ev.id}`} className="row-li" {...clickable(() => open({ type: 'person', id: personId }))}>
+                <span className="grow">
+                  <span className="row-name">{person(personId)?.name}</span>
+                  <span className="row-sub tint num">{ev.start}–{hm(ev.e)} {ev.title}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="block-section">
+        <h2 className="section-title appear" style={{ '--i': 3 } as CSSProperties}>{T.problems}</h2>
+        <div className="ig-card list-card appear" data-variant="solid" style={{ '--i': 4 } as CSSProperties}>
+          <ul className="ig-rows">
+            {list.map((p, i) => {
+              let title = '';
+              let body = '';
+              let target: string | null = null;
+              if (p.type === 'conflict') {
+                title = `${T.conflict}: ${person(p.personId)?.name}`;
+                body = `${fmtDate(p.a.s, lang)}, ${p.a.start}`;
+                target = p.a.id;
+              } else if (p.type === 'gap') {
+                title = `${T.gap}: ${guestNames[p.lane]}`;
+                body = `${fmtDate(p.b.s, lang)}, ${hm(p.a.e)} ${venue(p.a.venueId)?.short} → ${p.b.start} ${venue(p.b.venueId)?.short}`;
+                target = p.b.id;
+              } else if (p.type === 'noDuty') {
+                title = T.noDuty;
+                body = `${p.ev.start} ${p.ev.title}`;
+                target = p.ev.id;
+              } else if (p.type === 'noPhone') {
+                title = `${T.noPhone}: ${p.personIds.length}`;
+                body = names(p.personIds);
+              } else if (p.type === 'noDrivers') {
+                title = T.noDrivers;
+              } else if (p.type === 'noAddress') {
+                title = `${T.noAddress}: ${p.venueIds.length}`;
+              }
+              return (
+                <li key={i} className="row-li" {...(target ? clickable(() => open({ type: 'event', id: target! })) : {})}>
+                  <span className="grow">
+                    <span className="row-name warning">{title}</span>
+                    {body && <span className="row-sub">{body}</span>}
+                  </span>
                 </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
 
-        <section>
-          <SectionHead title={T.problems} meta={list.length} />
-          <div className="ig-card list-card" data-variant="solid" data-bare>
-            <ul className="ig-rows">
-              {list.map((p, i) => {
-                let title = '';
-                let body = '';
-                let past = false;
-                let target: string | null = null;
-                if (p.type === 'conflict') {
-                  title = `${T.conflict}: ${person(p.personId)?.name}`;
-                  body = `${fmtDate(p.a.s, lang)}, ${p.a.start} ${p.a.title}; ${p.b.start} ${p.b.title}`;
-                  past = p.past;
-                  target = p.a.id;
-                } else if (p.type === 'gap') {
-                  title = `${T.gap}: ${guestNames[p.lane]}`;
-                  body = `${fmtDate(p.b.s, lang)}, ${hm(p.a.e)} ${venue(p.a.venueId)?.short} → ${p.b.start} ${venue(p.b.venueId)?.short}`;
-                  past = p.past;
-                  target = p.b.id;
-                } else if (p.type === 'noDuty') {
-                  title = T.noDuty;
-                  body = `${p.ev.start} ${p.ev.title}`;
-                  past = p.past;
-                  target = p.ev.id;
-                } else if (p.type === 'noPhone') {
-                  title = `${T.noPhone}: ${p.personIds.length}`;
-                  body = names(p.personIds);
-                } else if (p.type === 'noDrivers') {
-                  title = T.noDrivers;
-                } else if (p.type === 'noAddress') {
-                  title = `${T.noAddress}: ${p.venueIds.length}`;
-                  body = p.venueIds.map((id) => venue(id)?.short).join(', ');
-                }
-                return (
-                  <li key={i} className={past ? 'is-past' : ''} {...(target ? clickable(() => open({ type: 'event', id: target! })) : {})}>
-                    <Ico as={IconAlertTriangle} className={past ? 'faint' : 'warning'} />
-                    <span className="grow"><b>{title}</b>{past && <span className="ig-meta">, {T.pastProblem}</span>}{body && <><br /><span className="ig-meta">{body}</span></>}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
+      <section className="block-section">
+        <h2 className="section-title appear" style={{ '--i': 5 } as CSSProperties}>{T.links}</h2>
+        <div className="ig-card list-card appear" data-variant="solid" style={{ '--i': 6 } as CSSProperties}>
+          <ul className="ig-rows">
+            {program.people.map((p) => {
+              const url = `${base}#/u/${p.id}`;
+              return (
+                <li key={p.id} className="row-li">
+                  <span className="grow">
+                    <span className="row-name">{p.name}</span>
+                    <span className="row-sub">{T.codeLabel}: <b className="tint">{codeFor(p.name)}</b></span>
+                  </span>
+                  <button type="button" className="ig-button" data-variant="outline" onClick={async () => (await copyText(url)) && say(T.copied)}>{T.copy}</button>
+                  <a className="ig-button" data-variant="outline" href={tgShareHref(url, p.name)} target="_blank" rel="noreferrer">TG</a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
 
-        <section>
-          <SectionHead title={T.questions} meta={program.questions.length} />
-          <div className="ig-card list-card" data-variant="solid" data-bare>
-            <ul className="ig-rows">{program.questions.map((q, i) => <li key={i} className="muted">{q}</li>)}</ul>
-          </div>
-        </section>
-
-        <section>
-          <SectionHead title={T.links} meta={program.people.length} />
-          <div className="ig-card list-card" data-variant="solid" data-bare>
-            <ul className="ig-rows">
-              {program.people.map((p) => {
-                const url = `${base}#/u/${p.id}`;
-                return (
-                  <li key={p.id}>
-                    <Avatar id={p.id} name={p.name} size={40} />
-                    <span className="grow"><b>{p.name}</b><br /><span className="ig-meta">{T.codeLabel}: <b className="tint num">{codeFor(p.name)}</b></span></span>
-                    <button type="button" className="ig-button" data-variant="outline" data-icon="only" data-size="s" aria-label={T.copy} onClick={async () => (await copyText(url)) && say(T.copied)}>
-                      <Ico as={IconCopy} />
-                    </button>
-                    <a className="ig-button" data-variant="outline" data-icon="only" data-size="s" aria-label={T.sendTg} href={tgShareHref(url, p.name)} target="_blank" rel="noreferrer">
-                      <Ico as={IconBrandTelegram} />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-
-        <section>
-          <SectionHead title={T.commonLink} />
-          <div className="ig-card" data-variant="solid">
-            <div className="qr" dangerouslySetInnerHTML={{ __html: qr }} />
-            <p className="ig-meta">{base}</p>
-          </div>
-        </section>
-      </div>
+      <section className="block-section">
+        <h2 className="section-title appear" style={{ '--i': 7 } as CSSProperties}>{T.commonLink}</h2>
+        <div className="ig-card appear" data-variant="solid" style={{ '--i': 8 } as CSSProperties}>
+          <div className="qr" dangerouslySetInnerHTML={{ __html: qr }} />
+        </div>
+      </section>
     </div>
   );
 }
